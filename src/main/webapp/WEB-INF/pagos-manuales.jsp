@@ -20,7 +20,12 @@
             <c:otherwise><a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/consultareserva.jsp"><i class="bi bi-arrow-left me-1"></i>Volver a Mi reserva</a></c:otherwise>
         </c:choose>
     </div>
-    <c:if test="${param.guardado == '1'}"><p class="alert alert-success" role="status"><i class="bi bi-check-circle me-1"></i>Cambio guardado. Un comprobante pendiente todavía no cuenta como pago.</p></c:if>
+    <c:choose>
+        <c:when test="${param.guardado == 'aprobado'}"><p class="alert alert-success" role="status"><i class="bi bi-check-circle me-1"></i>Pago aprobado. La reserva quedó confirmada y se emitió la boleta.</p></c:when>
+        <c:when test="${param.guardado == 'rechazado'}"><p class="alert alert-warning" role="status"><i class="bi bi-x-circle me-1"></i>Comprobante rechazado. Se avisó al paciente con el motivo.</p></c:when>
+        <c:when test="${param.guardado == 'devuelto'}"><p class="alert alert-success" role="status"><i class="bi bi-check-circle me-1"></i>Devolución registrada.</p></c:when>
+        <c:when test="${param.guardado == '1'}"><p class="alert alert-success" role="status"><i class="bi bi-check-circle me-1"></i>Comprobante enviado. La clínica lo revisará; mientras esté pendiente todavía no cuenta como pago.</p></c:when>
+    </c:choose>
     <c:if test="${not personalPagos && not empty citaPago}">
         <section class="card border-0 shadow-sm p-4 my-3">
             <h2 class="h5">Comprobantes de la reserva <c:out value="${citaPago}"/></h2>
@@ -68,8 +73,8 @@
             <c:if test="${personalPagos && s.estado == 'PENDIENTE'}">
                 <form action="${pageContext.request.contextPath}/PagoManualController" method="post" class="mt-3">
                     <input type="hidden" name="id" value="${s.id}"><input type="hidden" name="formToken" value="${sessionScope.formToken}"><input type="hidden" name="accion" value="aprobar">
-                    <label class="small"><input type="checkbox" name="verificado" value="si" required> Verifiqué canal, código, titular e importe en el movimiento bancario.</label>
-                    <button class="btn btn-success btn-sm mt-1">Aprobar pago</button>
+                    <label class="small d-block"><input type="checkbox" name="verificado" value="si" required> Verifiqué canal, código, titular e importe en el movimiento bancario.</label>
+                    <button class="btn btn-success btn-sm mt-2">Aprobar pago</button>
                 </form>
                 <form action="${pageContext.request.contextPath}/PagoManualController" method="post" class="mt-2">
                     <input type="hidden" name="id" value="${s.id}"><input type="hidden" name="formToken" value="${sessionScope.formToken}"><input type="hidden" name="accion" value="rechazar">

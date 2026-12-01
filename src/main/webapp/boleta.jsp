@@ -156,6 +156,14 @@
                     <span class="text-dark">${comprobante.fechaEmision}</span>
                 </div>
                 <div class="col-sm-6">
+                    <span class="text-muted small text-uppercase fw-bold d-block">Odontólogo</span>
+                    <span class="text-dark"><c:out value="${empty comprobante.odontologo ? '—' : comprobante.odontologo}"/></span>
+                </div>
+                <div class="col-sm-6">
+                    <span class="text-muted small text-uppercase fw-bold d-block">Fecha y Hora de la Cita</span>
+                    <span class="text-dark"><c:out value="${comprobante.fechaCita}"/> · <c:out value="${comprobante.horaCita}"/></span>
+                </div>
+                <div class="col-sm-6">
                     <span class="text-muted small text-uppercase fw-bold d-block">Medio de Pago</span>
                     <span class="badge-pago d-inline-block mt-1">
                         <i class="fa-solid fa-wallet me-1"></i> ${comprobante.metodoPago}

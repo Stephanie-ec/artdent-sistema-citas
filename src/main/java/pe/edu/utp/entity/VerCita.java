@@ -153,4 +153,8 @@ public class VerCita {
     public void setIdPago(int idPago) {
         this.idPago = idPago;
     }
+
+    private String metodoPago;
+    public String getMetodoPago() { return metodoPago; }
+    public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
 }

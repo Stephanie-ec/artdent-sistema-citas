@@ -406,6 +406,7 @@ public class ReservaDaoImpl implements ReservaDao {
                     Comprobante c = mapComp.get(re.getIdReserva());
                     re.setTienePago(true);
                     re.setCodigoBoleta(c.getCodigoBoletaCompleto());
+                    re.setMetodoPago(c.getMetodoPago());
                     re.setIdPago(c.getPago_idPago());
                 }
             }

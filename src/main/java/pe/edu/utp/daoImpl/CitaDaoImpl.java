@@ -231,6 +231,7 @@ public class CitaDaoImpl implements CitaDao {
                     Comprobante c = mapComp.get(re.getIdCita());
                     re.setTienePago(true);
                     re.setCodigoBoleta(c.getCodigoBoletaCompleto());
+                    re.setMetodoPago(c.getMetodoPago());
                     re.setIdPago(c.getPago_idPago());
                 }
             }

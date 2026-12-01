@@ -176,12 +176,13 @@ public class PagoDaoImpl implements PagoDao {
     @Override
     public Comprobante obtenerComprobantePorCita(int idCita) {
         String sql = "SELECT c.idComprobante, c.Serie, c.Numero, c.FechaEmision, c.NombreCliente, c.DNICliente, c.Pago_idPago, "
-                   + "p.Monto, p.Cita_idCita, m.NombreMetodo, s.TipoServicio "
+                   + "p.Monto, p.Cita_idCita, " + ETIQUETA_METODO + ", s.TipoServicio, CONCAT(od.Nombre,' ',od.Apellido) AS Odontologo, ci.FechaCita, ci.HoraCita "
                    + "FROM Comprobante c "
                    + "INNER JOIN Pago p ON c.Pago_idPago = p.idPago "
                    + "INNER JOIN MetodoPago m ON p.MetodoPago_idMetodo = m.idMetodo "
                    + "INNER JOIN Cita ci ON p.Cita_idCita = ci.idCita "
                    + "INNER JOIN Servicio s ON ci.Servicio_idServicio = s.idServicio "
+                   + "LEFT JOIN Usuario od ON od.idUsuario = ci.Odontologo_idUsuario "
                    + "WHERE p.Cita_idCita = ?";
         try (Connection conn = Conexion.getConection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -200,12 +201,13 @@ public class PagoDaoImpl implements PagoDao {
     @Override
     public Comprobante obtenerComprobantePorPago(int idPago) {
         String sql = "SELECT c.idComprobante, c.Serie, c.Numero, c.FechaEmision, c.NombreCliente, c.DNICliente, c.Pago_idPago, "
-                   + "p.Monto, p.Cita_idCita, m.NombreMetodo, s.TipoServicio "
+                   + "p.Monto, p.Cita_idCita, " + ETIQUETA_METODO + ", s.TipoServicio, CONCAT(od.Nombre,' ',od.Apellido) AS Odontologo, ci.FechaCita, ci.HoraCita "
                    + "FROM Comprobante c "
                    + "INNER JOIN Pago p ON c.Pago_idPago = p.idPago "
                    + "INNER JOIN MetodoPago m ON p.MetodoPago_idMetodo = m.idMetodo "
                    + "INNER JOIN Cita ci ON p.Cita_idCita = ci.idCita "
                    + "INNER JOIN Servicio s ON ci.Servicio_idServicio = s.idServicio "
+                   + "LEFT JOIN Usuario od ON od.idUsuario = ci.Odontologo_idUsuario "
                    + "WHERE c.Pago_idPago = ?";
         try (Connection conn = Conexion.getConection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -224,12 +226,13 @@ public class PagoDaoImpl implements PagoDao {
     @Override
     public Comprobante obtenerComprobantePorId(int idComprobante) {
         String sql = "SELECT c.idComprobante, c.Serie, c.Numero, c.FechaEmision, c.NombreCliente, c.DNICliente, c.Pago_idPago, "
-                   + "p.Monto, p.Cita_idCita, m.NombreMetodo, s.TipoServicio "
+                   + "p.Monto, p.Cita_idCita, " + ETIQUETA_METODO + ", s.TipoServicio, CONCAT(od.Nombre,' ',od.Apellido) AS Odontologo, ci.FechaCita, ci.HoraCita "
                    + "FROM Comprobante c "
                    + "INNER JOIN Pago p ON c.Pago_idPago = p.idPago "
                    + "INNER JOIN MetodoPago m ON p.MetodoPago_idMetodo = m.idMetodo "
                    + "INNER JOIN Cita ci ON p.Cita_idCita = ci.idCita "
                    + "INNER JOIN Servicio s ON ci.Servicio_idServicio = s.idServicio "
+                   + "LEFT JOIN Usuario od ON od.idUsuario = ci.Odontologo_idUsuario "
                    + "WHERE c.idComprobante = ?";
         try (Connection conn = Conexion.getConection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -249,12 +252,13 @@ public class PagoDaoImpl implements PagoDao {
     public Map<Integer, Comprobante> obtenerMapaComprobantesPorCita() {
         Map<Integer, Comprobante> map = new HashMap<>();
         String sql = "SELECT c.idComprobante, c.Serie, c.Numero, c.FechaEmision, c.NombreCliente, c.DNICliente, c.Pago_idPago, "
-                   + "p.Monto, p.Cita_idCita, m.NombreMetodo, s.TipoServicio "
+                   + "p.Monto, p.Cita_idCita, " + ETIQUETA_METODO + ", s.TipoServicio, CONCAT(od.Nombre,' ',od.Apellido) AS Odontologo, ci.FechaCita, ci.HoraCita "
                    + "FROM Comprobante c "
                    + "INNER JOIN Pago p ON c.Pago_idPago = p.idPago "
                    + "INNER JOIN MetodoPago m ON p.MetodoPago_idMetodo = m.idMetodo "
                    + "INNER JOIN Cita ci ON p.Cita_idCita = ci.idCita "
-                   + "INNER JOIN Servicio s ON ci.Servicio_idServicio = s.idServicio";
+                   + "INNER JOIN Servicio s ON ci.Servicio_idServicio = s.idServicio "
+                   + "LEFT JOIN Usuario od ON od.idUsuario = ci.Odontologo_idUsuario";
         try (Connection conn = Conexion.getConection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -267,6 +271,13 @@ public class PagoDaoImpl implements PagoDao {
         }
         return map;
     }
+
+    /** Medio de pago tal como lo ve el paciente: Yape, Plin, tarjeta o ventanilla. */
+    private static final String ETIQUETA_METODO = "CASE WHEN p.CodigoTransaccion LIKE 'YAPE:%' THEN 'Yape' "
+            + "WHEN p.CodigoTransaccion LIKE 'PLIN:%' THEN 'Plin' "
+            + "WHEN p.MetodoPago_idMetodo = 3 THEN 'Tarjeta (Mercado Pago)' "
+            + "WHEN p.MetodoPago_idMetodo = 2 THEN 'Efectivo en ventanilla' "
+            + "ELSE m.NombreMetodo END AS NombreMetodo";
 
     private Comprobante mapearComprobante(ResultSet rs) throws SQLException {
         Comprobante comp = new Comprobante();
@@ -281,6 +292,10 @@ public class PagoDaoImpl implements PagoDao {
         comp.setIdCita(rs.getInt("Cita_idCita"));
         comp.setMetodoPago(rs.getString("NombreMetodo"));
         comp.setTipoServicio(rs.getString("TipoServicio"));
+        comp.setOdontologo(rs.getString("Odontologo"));
+        comp.setFechaCita(rs.getString("FechaCita"));
+        String hora = rs.getString("HoraCita");
+        comp.setHoraCita(hora != null && hora.length() >= 5 ? hora.substring(0, 5) : hora);
         return comp;
     }
 
