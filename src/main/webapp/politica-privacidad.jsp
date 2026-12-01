@@ -67,7 +67,7 @@
         <h2 class="h5 fw-bold mt-4">10. Cambios en esta política</h2>
         <p>Si modificamos esta política, publicaremos la nueva versión en esta misma página. Última actualización: noviembre de 2026.</p>
 
-        <a href="javascript:history.back()" class="btn btn-outline-primary mt-4"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+        <a href="index.jsp" onclick="if(history.length>1){history.back();return false;}window.close();setTimeout(function(){location.href='index.jsp';},300);return false;" class="btn btn-outline-primary mt-4"><i class="bi bi-arrow-left me-1"></i>Volver</a>
     </main>
 
     <%@include file="footer.jsp"%>
