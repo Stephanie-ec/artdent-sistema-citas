@@ -90,7 +90,7 @@ public class PagoManualController extends HttpServlet {
                     NotificacionService.notificar(cita,5,"Devolución registrada",null,"La clínica registró la devolución de su pago. Puede consultar la referencia en Mi reserva.");
                 }
                 else {res.sendError(400);return;}
-                res.sendRedirect("PagoManualController?guardado=1");
+                res.sendRedirect("PagoManualController?guardado="+("aprobar".equals(accion)?"aprobado":"rechazar".equals(accion)?"rechazado":"devuelto"));
             }
         } catch(NumberFormatException e){error(req,res,400,"Revise el identificador de la cita o solicitud.");}
           catch(SQLException e){error(req,res,"45000".equals(e.getSQLState())||"23000".equals(e.getSQLState())?409:503,

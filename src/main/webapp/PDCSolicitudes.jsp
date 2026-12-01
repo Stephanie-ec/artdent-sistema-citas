@@ -202,6 +202,7 @@
                                                             <i class="bi bi-check-circle-fill text-brand-accent me-1"></i>Pagado
                                                         </span>
                                                         <div class="small font-monospace fw-bold text-brand-dark">${reserva.codigoBoleta}</div>
+                                                        <c:if test="${not empty reserva.metodoPago}"><div class="small text-muted"><c:out value="${reserva.metodoPago}"/></div></c:if>
                                                         <a href="PagoController?action=verBoleta&idCita=${reserva.idReserva}" target="_blank" class="btn btn-sm btn-outline-primary mt-1 py-0 px-2 rounded-pill" title="Ver comprobante de pago">
                                                             <i class="bi bi-receipt"></i> Comprobante
                                                         </a>
@@ -326,6 +327,7 @@
                                                             <i class="bi bi-check-circle-fill text-brand-accent me-1"></i>Pagado
                                                         </span>
                                                         <div class="small font-monospace fw-bold text-brand-dark">${cita.codigoBoleta}</div>
+                                                        <c:if test="${not empty cita.metodoPago}"><div class="small text-muted"><c:out value="${cita.metodoPago}"/></div></c:if>
                                                         <a href="PagoController?action=verBoleta&idCita=${cita.idCita}" target="_blank" class="btn btn-sm btn-outline-primary mt-1 py-0 px-2 rounded-pill" title="Ver comprobante de pago">
                                                             <i class="bi bi-receipt"></i> Comprobante
                                                         </a>
