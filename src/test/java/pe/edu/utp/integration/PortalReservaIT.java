@@ -20,7 +20,8 @@ public class PortalReservaIT extends DbFixture {
 
     private void citaEnHoras(int id, int horas) throws SQLException {
         try (Statement s = db.createStatement()) {
-            s.executeUpdate("UPDATE Cita SET FechaCita=DATE_ADD(NOW(), INTERVAL " + horas + " HOUR) WHERE idCita=" + id);
+            String t = "DATE_ADD(UTC_TIMESTAMP() - INTERVAL 5 HOUR, INTERVAL " + horas + " HOUR)";
+            s.executeUpdate("UPDATE Cita SET FechaCita=DATE(" + t + "), HoraCita=TIME(" + t + ") WHERE idCita=" + id);
         }
     }
 
