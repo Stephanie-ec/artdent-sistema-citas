@@ -119,4 +119,14 @@ public class Comprobante {
     public String getCodigoBoletaCompleto() {
         return (serie != null ? serie : "B001") + "-" + (numero != null ? numero : "00000000");
     }
+
+    private String odontologo;
+    private String fechaCita;
+    private String horaCita;
+    public String getOdontologo() { return odontologo; }
+    public void setOdontologo(String odontologo) { this.odontologo = odontologo; }
+    public String getFechaCita() { return fechaCita; }
+    public void setFechaCita(String fechaCita) { this.fechaCita = fechaCita; }
+    public String getHoraCita() { return horaCita; }
+    public void setHoraCita(String horaCita) { this.horaCita = horaCita; }
 }
