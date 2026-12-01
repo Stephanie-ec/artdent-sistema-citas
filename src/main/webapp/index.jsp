@@ -361,7 +361,7 @@
     <section class="container my-5 py-4 border-top">
         <div class="text-center mb-4 pt-3">
             <h4 class="fw-bold text-brand-dark">Medios de Pago Aceptados</h4>
-            <p class="text-muted small">Yape, Plin y efectivo en ventanilla</p>
+            <p class="text-muted small">Yape, Plin, tarjeta (Mercado Pago) y efectivo en ventanilla</p>
         </div>
         <div class="row justify-content-center g-3">
             <div class="col-6 col-sm-4 col-md-2">
@@ -374,6 +374,12 @@
                 <div class="pago-tile">
                     <div class="pago-logo"><img src="${pageContext.request.contextPath}/img/pagos/plin.png" alt="Plin" onerror="this.outerHTML='<i class=&quot;bi bi-phone-vibrate-fill&quot; style=&quot;font-size:2rem;color:#00B4C5&quot;></i>'"></div>
                     <span>Plin</span>
+                </div>
+            </div>
+            <div class="col-6 col-sm-4 col-md-2">
+                <div class="pago-tile">
+                    <div class="pago-logo"><i class="bi bi-credit-card-2-front-fill" style="font-size:2.1rem;color:#009ee3"></i></div>
+                    <span>Tarjeta (Mercado Pago)</span>
                 </div>
             </div>
             <div class="col-6 col-sm-4 col-md-2">
