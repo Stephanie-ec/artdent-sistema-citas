@@ -400,8 +400,10 @@ public class ReservaDaoImpl implements ReservaDao {
         try {
             Map<Integer, Comprobante> mapComp = new PagoDaoImpl().obtenerMapaComprobantesPorCita();
             java.util.Set<Integer> pagadas = new PagoDaoImpl().citasPagadas();
+            java.util.Set<Integer> enRevision = new PagoDaoImpl().citasConComprobantePendiente();
             for (VerReserva re : lista) {
                 re.setTienePago(pagadas.contains(re.getIdReserva()));
+                re.setComprobantePendiente(enRevision.contains(re.getIdReserva()));
                 if (mapComp.containsKey(re.getIdReserva())) {
                     Comprobante c = mapComp.get(re.getIdReserva());
                     re.setTienePago(true);

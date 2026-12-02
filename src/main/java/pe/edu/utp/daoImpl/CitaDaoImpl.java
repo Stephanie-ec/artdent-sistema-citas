@@ -225,8 +225,10 @@ public class CitaDaoImpl implements CitaDao {
         try {
             Map<Integer, Comprobante> mapComp = new PagoDaoImpl().obtenerMapaComprobantesPorCita();
             java.util.Set<Integer> pagadas = new PagoDaoImpl().citasPagadas();
+            java.util.Set<Integer> enRevision = new PagoDaoImpl().citasConComprobantePendiente();
             for (VerCita re : lista) {
                 re.setTienePago(pagadas.contains(re.getIdCita()));
+                re.setComprobantePendiente(enRevision.contains(re.getIdCita()));
                 if (mapComp.containsKey(re.getIdCita())) {
                     Comprobante c = mapComp.get(re.getIdCita());
                     re.setTienePago(true);
