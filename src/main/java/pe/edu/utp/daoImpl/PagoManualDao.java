@@ -97,8 +97,10 @@ public class PagoManualDao {
         }
     }
     public List<Map<String,Object>> solicitudes(Integer cita) throws SQLException {
-        return listar("SELECT idSolicitud AS id,Cita_idCita AS cita,Canal AS canal,CodigoOperacion AS codigo,Monto AS monto,Estado AS estado,Motivo AS motivo,Archivo AS archivo,Creada AS creada FROM SolicitudPago"
-                +(cita==null?"":" WHERE Cita_idCita=?")+" ORDER BY idSolicitud DESC LIMIT 100",cita);
+        return listar("SELECT sp.idSolicitud AS id,sp.Cita_idCita AS cita,sp.Canal AS canal,sp.CodigoOperacion AS codigo,sp.Monto AS monto,sp.Estado AS estado,sp.Motivo AS motivo,sp.Archivo AS archivo,sp.Creada AS creada,"
+                +"sp.NombreCliente AS titular,sp.DNICliente AS dniTitular,CONCAT(pa.Nombre,' ',pa.Apellido) AS paciente,pa.DNI AS dniPaciente "
+                +"FROM SolicitudPago sp JOIN Cita ci ON ci.idCita=sp.Cita_idCita JOIN Paciente pa ON pa.idPaciente=ci.Paciente_idPaciente"
+                +(cita==null?"":" WHERE sp.Cita_idCita=?")+" ORDER BY sp.idSolicitud DESC LIMIT 100",cita);
     }
     public List<Map<String,Object>> devoluciones(Integer cita) throws SQLException {
         return listar("SELECT d.Pago_idPago AS pago,p.Cita_idCita AS cita,p.Monto AS monto,d.Estado AS estado,d.Referencia AS referencia,d.Realizada AS realizada FROM Devolucion d JOIN Pago p ON p.idPago=d.Pago_idPago"

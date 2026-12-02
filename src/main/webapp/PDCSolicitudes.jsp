@@ -208,6 +208,11 @@
                                                         </a>
                                                     </c:when>
                                                     <c:otherwise>
+                                                        <c:if test="${reserva.comprobantePendiente}">
+                                                        <span class="badge bg-info text-dark px-2 py-1 d-inline-block mb-1"><i class="bi bi-phone me-1"></i>Yape/Plin por verificar</span>
+                                                        <div><a href="PagoManualController" class="btn btn-sm btn-outline-primary mt-1 py-0 px-2 rounded-pill ${sessionScope.TipoRol == 'Odontologo' ? 'd-none' : ''}"><i class="bi bi-search me-1"></i>Verificar</a></div>
+                                                        </c:if>
+                                                        <c:if test="${not reserva.comprobantePendiente}">
                                                         <span class="badge bg-warning text-dark px-2 py-1 d-inline-block mb-1">
                                                             <i class="bi bi-hourglass-split me-1"></i>Pendiente
                                                         </span>
@@ -217,6 +222,7 @@
                                                                     <i class="bi bi-cash-coin me-1"></i>Cobrar
                                                                 </button>
                                                             </div>
+                                                        </c:if>
                                                         </c:if>
                                                     </c:otherwise>
                                                 </c:choose>
@@ -333,6 +339,11 @@
                                                         </a>
                                                     </c:when>
                                                     <c:otherwise>
+                                                        <c:if test="${cita.comprobantePendiente}">
+                                                        <span class="badge bg-info text-dark px-2 py-1 d-inline-block mb-1"><i class="bi bi-phone me-1"></i>Yape/Plin por verificar</span>
+                                                        <div><a href="PagoManualController" class="btn btn-sm btn-outline-primary mt-1 py-0 px-2 rounded-pill ${sessionScope.TipoRol == 'Odontologo' ? 'd-none' : ''}"><i class="bi bi-search me-1"></i>Verificar</a></div>
+                                                        </c:if>
+                                                        <c:if test="${not cita.comprobantePendiente}">
                                                         <span class="badge bg-warning text-dark px-2 py-1 d-inline-block mb-1">
                                                             <i class="bi bi-hourglass-split me-1"></i>Pendiente
                                                         </span>
@@ -341,6 +352,7 @@
                                                                 <i class="bi bi-cash-coin me-1"></i>Cobrar
                                                             </button>
                                                         </div>
+                                                        </c:if>
                                                     </c:otherwise>
                                                 </c:choose>
                                             </td>

@@ -180,4 +180,8 @@ public class VerReserva {
     private String metodoPago;
     public String getMetodoPago() { return metodoPago; }
     public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
+
+    private boolean comprobantePendiente;
+    public boolean isComprobantePendiente() { return comprobantePendiente; }
+    public void setComprobantePendiente(boolean comprobantePendiente) { this.comprobantePendiente = comprobantePendiente; }
 }
