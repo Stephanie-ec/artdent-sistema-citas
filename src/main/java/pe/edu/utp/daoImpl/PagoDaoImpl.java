@@ -13,6 +13,12 @@ import pe.edu.utp.entity.Comprobante;
 import pe.edu.utp.entity.Pago;
 
 public class PagoDaoImpl implements PagoDao {
+    public java.util.Set<Integer> citasConComprobantePendiente() {
+        java.util.Set<Integer> ids=new java.util.HashSet<>();
+        try(Connection c=Conexion.getConection();PreparedStatement s=c.prepareStatement("SELECT Cita_idCita FROM SolicitudPago WHERE Estado='PENDIENTE'");ResultSet r=s.executeQuery()) {
+            while(r.next())ids.add(r.getInt(1));return ids;
+        }catch(SQLException e){return ids;}
+    }
     @Override public java.util.Set<Integer> citasPagadas() {
         java.util.Set<Integer> ids=new java.util.HashSet<>();
         try(Connection c=Conexion.getConection();PreparedStatement s=c.prepareStatement("SELECT Cita_idCita FROM Pago");ResultSet r=s.executeQuery()) {
@@ -304,7 +310,8 @@ public class PagoDaoImpl implements PagoDao {
         String sql = "SELECT c.idCita, c.FechaCita, c.HoraCita, c.Estado_idEstado, COALESCE(NULLIF(c.Importe,0),s.Costo) AS Importe, CONCAT(od.Nombre,' ',od.Apellido) AS Odontologo, e.TipoEstado, s.TipoServicio, "
                 + "CONCAT(p.Nombre, ' ', p.Apellido) AS Paciente, "
                 + "(SELECT COUNT(*) FROM Pago pg WHERE pg.Cita_idCita = c.idCita) AS Pagos, "
-                + "(SELECT COUNT(*) FROM Comprobante co JOIN Pago pg ON pg.idPago=co.Pago_idPago WHERE pg.Cita_idCita=c.idCita) AS Boletas "
+                + "(SELECT COUNT(*) FROM Comprobante co JOIN Pago pg ON pg.idPago=co.Pago_idPago WHERE pg.Cita_idCita=c.idCita) AS Boletas , "
+                + "(SELECT COUNT(*) FROM SolicitudPago sp WHERE sp.Cita_idCita=c.idCita AND sp.Estado='PENDIENTE') AS EnRevision "
                 + "FROM Cita c JOIN Paciente p ON p.idPaciente = c.Paciente_idPaciente JOIN Usuario od ON od.idUsuario=c.Odontologo_idUsuario "
                 + "JOIN Estado e ON e.idEstado = c.Estado_idEstado "
                 + "JOIN Servicio s ON s.idServicio = c.Servicio_idServicio "
@@ -329,6 +336,7 @@ public class PagoDaoImpl implements PagoDao {
                 r.put("paciente", rs.getString("Paciente"));
                 r.put("pagado", rs.getInt("Pagos") > 0);
                 r.put("boletaDisponible",rs.getInt("Boletas")>0);
+                r.put("enRevision",rs.getInt("EnRevision")>0);
                 return r;
             }
         } catch (SQLException e) {

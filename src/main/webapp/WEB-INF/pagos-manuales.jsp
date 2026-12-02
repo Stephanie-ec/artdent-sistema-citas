@@ -68,6 +68,8 @@
         <section class="card border-0 shadow-sm p-3 mb-3">
             <h3 class="h6">Reserva <c:out value="${s.cita}"/> · <c:out value="${s.canal}"/> · S/ <c:out value="${s.monto}"/></h3>
             <p class="mb-1">Operación <c:out value="${s.codigo}"/> · <strong><c:out value="${s.estado}"/></strong> · <c:out value="${s.creada}"/></p>
+            <p class="mb-1 small">Paciente: <strong><c:out value="${s.paciente}"/></strong> (DNI <c:out value="${s.dniPaciente}"/>) · Titular del pago: <strong><c:out value="${s.titular}"/></strong> (DNI <c:out value="${s.dniTitular}"/>)
+                <c:choose><c:when test="${s.dniPaciente == s.dniTitular}"><span class="badge bg-success-subtle text-success-emphasis ms-1">Mismo DNI</span></c:when><c:otherwise><span class="badge bg-warning-subtle text-warning-emphasis ms-1">Pagó otra persona: verificar</span></c:otherwise></c:choose></p>
             <c:if test="${not empty s.motivo}"><p class="text-danger small">Motivo: <c:out value="${s.motivo}"/></p></c:if>
             <a href="${pageContext.request.contextPath}/PagoManualController?accion=adjunto&amp;id=${s.id}" target="_blank" rel="noopener">Ver comprobante adjunto</a>
             <c:if test="${personalPagos && s.estado == 'PENDIENTE'}">
