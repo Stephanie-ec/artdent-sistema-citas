@@ -41,6 +41,20 @@ public class MercadoPagoServiceTest {
                 .get("unit_price").getAsDouble(), 0.001);
     }
 
+    /** Punto 3: en pruebas el pagador debe ser el comprador de prueba de Mercado Pago. */
+    @Test
+    public void elCompradorDePruebaReemplazaAlPacienteCuandoEstaConfigurado() {
+        System.setProperty("artdent.mp.test.payer.email", "test_user_123@testuser.com");
+        try {
+            assertEquals("test_user_123@testuser.com",
+                    MercadoPagoService.correoPagador("paciente.real@example.test"));
+        } finally {
+            System.clearProperty("artdent.mp.test.payer.email");
+        }
+        assertEquals("paciente.real@example.test",
+                MercadoPagoService.correoPagador("paciente.real@example.test"));
+    }
+
     @Test
     public void pagoAprobadoSeReconoceConSuImporteYReferencia() {
         MercadoPagoService.Pago pago = MercadoPagoService.leerPago("{\"status\":\"approved\","

@@ -90,6 +90,16 @@
                     </div>
                 </div>
 
+                <c:if test="${not empty sessionScope.claveTemporal}">
+                    <div class="alert alert-warning" role="status">
+                        <strong>Contraseña temporal de <c:out value="${sessionScope.claveTemporalUsuario}"/>:</strong>
+                        <span class="badge bg-dark font-monospace fs-6"><c:out value="${sessionScope.claveTemporal}"/></span>
+                        <div class="small mt-1">Cópiela y entréguela al usuario. El sistema le exigirá cambiarla en su próximo ingreso y esta clave no se volverá a mostrar. También se intentó enviar al correo registrado.</div>
+                        <c:remove var="claveTemporal" scope="session"/>
+                        <c:remove var="claveTemporalUsuario" scope="session"/>
+                    </div>
+                </c:if>
+
                 <c:if test="${odontologo != null}">
                     <form action="UsuarioController?action=guardarDisponibilidad" method="post">
                         <input type="hidden" name="idUsuario" value="${odontologo.idUsuario}">
@@ -158,8 +168,7 @@
                                                                 ${serv.tipoServicio}
                                                             </label>
                                                         </div>
-                                                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
-                                                            <span class="small font-monospace" style="color: #278829;">S/ ${serv.costo}</span>
+                                                        <div class="d-flex justify-content-end align-items-center mt-2 pt-2 border-top">
                                                             <c:if test="${!serv.activo}">
                                                                 <span class="badge bg-secondary small">Inactivo</span>
                                                             </c:if>

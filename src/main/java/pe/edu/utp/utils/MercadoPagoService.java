@@ -56,6 +56,16 @@ public final class MercadoPagoService {
         return token.trim();
     }
 
+    /**
+     * Correo del pagador. Con `mp.test.payer.email` se usa el comprador de prueba
+     * de Mercado Pago en lugar del paciente: en producción se deja vacío.
+     */
+    public static String correoPagador(String correoPaciente) {
+        String prueba = ConfigLoader.getProperty("mp.test.payer.email");
+        if (prueba != null && !prueba.trim().isEmpty()) return prueba.trim();
+        return correoPaciente;
+    }
+
     /** Cuerpo JSON de la preferencia (sin red, para poder probarlo). */
     public static String construirPreferencia(int idCita, String titulo, double monto,
             String nombreTitular, String dni, String correo, String urlRetorno, String urlNotificacion) {

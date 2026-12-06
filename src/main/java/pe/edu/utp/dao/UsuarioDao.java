@@ -40,6 +40,9 @@ public interface UsuarioDao {
 
     public Usuario obtenerUsuarioPorId(int id);
 
+    /** Recuperación de clave: busca una cuenta activa por su DNI. */
+    public Usuario obtenerPorDni(String dni);
+
     List<pe.edu.utp.entity.Horario> listarHorarios();
 
     List<Integer> obtenerHorariosPorUsuario(int idUsuario);

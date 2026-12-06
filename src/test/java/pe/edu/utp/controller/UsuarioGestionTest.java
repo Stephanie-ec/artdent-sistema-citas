@@ -15,6 +15,7 @@ public class UsuarioGestionTest {
         when(req.getParameter("email")).thenReturn("ana@example.test");when(req.getParameter("direccion")).thenReturn("Calle Prueba");
         when(req.getParameter("fechanacimiento")).thenReturn("1990-01-01");when(req.getParameter("clave")).thenReturn("123456");
         when(req.getParameter("rol")).thenReturn("3");when(req.getParameter("action")).thenReturn("add");
+        when(req.getParameter("cop")).thenReturn("12345");
     }
     @Test public void dniDuplicadoInformaYNoGuarda() throws Exception {
         when(dao.existeDni("12345678",0)).thenReturn(true);

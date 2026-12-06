@@ -17,6 +17,8 @@ public class Usuario {
     private String Clave;
     private int Rol_idRol;
     private String Rol;
+    /** Código del Colegio Odontológico del Perú; obligatorio para odontólogos. */
+    private String Cop;
     private String fotoPerfil;
     public String getFotoPerfil(){return fotoPerfil;}
     public void setFotoPerfil(String fotoPerfil){this.fotoPerfil=fotoPerfil;}
@@ -129,6 +131,14 @@ public class Usuario {
 
     public void setClave(String Clave) {
         this.Clave = Clave;
+    }
+
+    public String getCop() {
+        return Cop;
+    }
+
+    public void setCop(String Cop) {
+        this.Cop = Cop;
     }
 
     public int getRol_idRol() {

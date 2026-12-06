@@ -1,5 +1,14 @@
 package pe.edu.utp.utils;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import javax.mail.Message;
 import javax.mail.MessagingException;
@@ -21,6 +30,119 @@ public class EmailService {
     /** Buzón local de pruebas (Mailpit/MailHog) trabaja sin autenticación ni TLS. */
     private static final boolean AUTH = !esFalso("mail.smtp.auth");
     private static final boolean STARTTLS = !esFalso("mail.smtp.starttls");
+    /**
+     * Transporte por API HTTPS. Railway no permite SMTP saliente, así que el
+     * correo real se envía por HTTPS (Brevo o Resend) cuando hay proveedor y clave.
+     */
+    private static final String API_PROVIDER = recortar(ConfigLoader.getProperty("mail.api.provider"));
+    private static final String API_KEY = sinEspacios(ConfigLoader.getProperty("mail.api.key"));
+
+    static String recortar(String valor) {
+        return valor == null ? null : valor.trim();
+    }
+
+    /** true cuando hay proveedor y clave de API: el envío deja de usar SMTP. */
+    static boolean usaApi() {
+        if (API_PROVIDER == null || API_PROVIDER.isEmpty() || "smtp".equalsIgnoreCase(API_PROVIDER)) return false;
+        if (API_KEY == null || API_KEY.isEmpty() || API_KEY.startsWith("tu_")) return false;
+        return SENDER_EMAIL != null && !SENDER_EMAIL.isEmpty() && !SENDER_EMAIL.startsWith("tu_correo");
+    }
+
+    /** Endpoint del proveedor; se puede sobrescribir con mail.api.url. */
+    static String urlApi() {
+        String propia = recortar(ConfigLoader.getProperty("mail.api.url"));
+        if (propia != null && !propia.isEmpty()) return propia;
+        return "resend".equalsIgnoreCase(API_PROVIDER)
+                ? "https://api.resend.com/emails"
+                : "https://api.brevo.com/v3/smtp/email";
+    }
+
+    private static String nombreRemitente() {
+        return FROM_NAME == null ? "" : FROM_NAME.trim();
+    }
+
+    /** Cuerpo JSON del proveedor (sin red, para poder probarlo). */
+    static String cuerpoApi(String destinatario, String asunto, String html) {
+        JsonObject cuerpo = new JsonObject();
+        if ("resend".equalsIgnoreCase(API_PROVIDER)) {
+            String nombre = nombreRemitente();
+            cuerpo.addProperty("from", nombre.isEmpty() ? SENDER_EMAIL : nombre + " <" + SENDER_EMAIL + ">");
+            JsonArray para = new JsonArray();
+            para.add(destinatario);
+            cuerpo.add("to", para);
+            cuerpo.addProperty("subject", asunto);
+            cuerpo.addProperty("html", html);
+            return cuerpo.toString();
+        }
+        JsonObject remitente = new JsonObject();
+        remitente.addProperty("email", SENDER_EMAIL);
+        if (!nombreRemitente().isEmpty()) remitente.addProperty("name", nombreRemitente());
+        cuerpo.add("sender", remitente);
+        JsonArray para = new JsonArray();
+        JsonObject destino = new JsonObject();
+        destino.addProperty("email", destinatario);
+        para.add(destino);
+        cuerpo.add("to", para);
+        cuerpo.addProperty("subject", asunto);
+        cuerpo.addProperty("htmlContent", html);
+        return cuerpo.toString();
+    }
+
+    /** Envía por HTTPS y devuelve true solo con una respuesta 2xx del proveedor. */
+    static boolean enviarPorApi(String destinatario, String asunto, String html) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(urlApi()).openConnection();
+            con.setRequestMethod("POST");
+            con.setConnectTimeout(10000);
+            con.setReadTimeout(10000);
+            con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "application/json");
+            con.setRequestProperty("Accept", "application/json");
+            if ("resend".equalsIgnoreCase(API_PROVIDER)) {
+                con.setRequestProperty("Authorization", "Bearer " + API_KEY);
+            } else {
+                con.setRequestProperty("api-key", API_KEY);
+            }
+            byte[] datos = cuerpoApi(destinatario, asunto, html).getBytes(StandardCharsets.UTF_8);
+            con.setFixedLengthStreamingMode(datos.length);
+            try (OutputStream salida = con.getOutputStream()) {
+                salida.write(datos);
+            }
+            int estado = con.getResponseCode();
+            String respuesta = leer(estado >= 400 ? con.getErrorStream() : con.getInputStream());
+            if (estado >= 200 && estado < 300) {
+                System.out.println("Correo enviado por API " + API_PROVIDER + " a: " + destinatario);
+                return true;
+            }
+            System.err.println("La API de correo respondió " + estado + ": " + resumir(respuesta));
+            return false;
+        } catch (IOException | RuntimeException e) {
+            System.err.println("Error al enviar el correo por API a " + destinatario + ": " + e.getMessage());
+            return false;
+        } finally {
+            if (con != null) con.disconnect();
+        }
+    }
+
+    private static String leer(InputStream entrada) throws IOException {
+        if (entrada == null) return "";
+        try (InputStream in = entrada; ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int leidos;
+            while ((leidos = in.read(buffer)) != -1) {
+                salida.write(buffer, 0, leidos);
+                if (salida.size() > 16384) break;
+            }
+            return new String(salida.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String resumir(String cuerpo) {
+        if (cuerpo == null) return "";
+        String limpio = cuerpo.replaceAll("\\s+", " ").trim();
+        return limpio.length() > 300 ? limpio.substring(0, 300) : limpio;
+    }
 
     /**
      * Gmail muestra la contraseña de aplicación como "xxxx xxxx xxxx xxxx"; el servidor SMTP
@@ -50,6 +172,11 @@ public class EmailService {
 
     public static boolean sendEmail(String recipientEmail, String subject, String body) {
         if (!"true".equalsIgnoreCase(ConfigLoader.getProperty("mail.enabled"))) return false;
+        if (recipientEmail == null || recipientEmail.trim().isEmpty()) {
+            System.err.println("Correo de destino inválido.");
+            return false;
+        }
+        if (usaApi()) return enviarPorApi(recipientEmail, subject, getHtmlTemplate(subject, body));
         String host = ConfigLoader.getProperty("mail.smtp.host");
         if (SENDER_EMAIL == null || SENDER_EMAIL.isEmpty() || SENDER_EMAIL.startsWith("tu_correo")
                 || host == null || host.trim().isEmpty()) {
