@@ -33,7 +33,17 @@ async function login(page, dni, clave) {
   await page.goto('iniciosesion.jsp');
   await page.fill('#document', dni);
   await page.fill('#password', clave);
-  await page.click('button[type="submit"]');
+  await page.click('form[action="InicioSesionController"] button[type="submit"]');
+}
+// Primer ingreso: entra con la clave temporal y la cambia (obligatorio)
+async function primerIngreso(page, dni, temporal, nueva) {
+  await login(page, dni, temporal);
+  await page.waitForURL(/CambiarClaveController/);
+  await page.fill('#actual', temporal);
+  await page.fill('#nueva', nueva);
+  await page.fill('#repetir', nueva);
+  await page.click('form[action="CambiarClaveController"] button[type="submit"]');
+  await page.waitForURL(u => !/CambiarClaveController/.test(String(u)));
 }
 async function salir(page) {
   await page.goto('CerrarSesionController');
@@ -58,11 +68,19 @@ test.describe.serial('Recorrido Art Dent', () => {
       await page.fill('#direccion', 'Jr. Chiclayo 268');
       await page.fill('#fechanacimiento', '1990-05-10');
       await elegir(page, '#rol', rol);
-      await page.fill('#clave', clave);
+      if (rol === 'Odontologo') await page.fill('#cop', sufijo + '1');
       await page.click('form[action="UsuarioController?action=add"] button[type="submit"]');
       await expect(page.locator('body')).toContainText(u.apellido);
+      u.temporal = (await page.locator('.alert .badge.font-monospace').first().innerText()).trim();
+      u.clave = clave;
+      await foto(page, 'admin-clave-temporal-' + rol.toLowerCase());
     }
     await foto(page, 'admin-usuarios-creados');
+    await salir(page);
+    for (const u of [ODO, SEC]) {
+      await primerIngreso(page, u.dni, u.temporal, u.clave);
+      await salir(page);
+    }
   });
 
   test('2. Administrador asigna horario y servicio al odontólogo nuevo', async ({ page }) => {

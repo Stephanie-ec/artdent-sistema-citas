@@ -96,16 +96,6 @@
                             </div>
                         </div>
 
-                        <details class="mb-3">
-                            <summary class="small text-brand-primary fw-semibold" style="cursor:pointer;">¿Olvidaste tu contraseña?</summary>
-                            <form action="RecuperarClaveController" method="POST" class="border rounded-3 p-3 mt-2 bg-light">
-                                <label class="form-label small text-muted" for="recuperarDni">Escribe tu DNI y enviaremos una contraseña temporal al correo registrado.</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="recuperarDni" name="document" maxlength="8" pattern="[0-9]{8}" placeholder="DNI (8 dígitos)" required>
-                                    <button class="btn btn-outline-primary" type="submit">Enviar</button>
-                                </div>
-                            </form>
-                        </details>
 
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div class="form-check">
@@ -121,6 +111,17 @@
                             <i class="bi bi-box-arrow-in-right me-1"></i> INICIAR SESIÓN
                         </button>
                     </form>
+
+                        <details class="mt-3">
+                            <summary class="small text-brand-primary fw-semibold" style="cursor:pointer;">¿Olvidaste tu contraseña?</summary>
+                            <form action="RecuperarClaveController" method="POST" class="border rounded-3 p-3 mt-2 bg-light">
+                                <label class="form-label small text-muted" for="recuperarDni">Escribe tu DNI y enviaremos una contraseña temporal al correo registrado.</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="recuperarDni" name="document" maxlength="8" pattern="[0-9]{8}" placeholder="DNI (8 dígitos)" required>
+                                    <button class="btn btn-outline-primary" type="submit">Enviar</button>
+                                </div>
+                            </form>
+                        </details>
 
                     <div class="text-center mt-4 pt-3 border-top">
                         <small class="text-muted">Centro Odontológico Art Dent &copy; <%= java.time.Year.now().getValue() %><br>Todos los derechos reservados.</small>
