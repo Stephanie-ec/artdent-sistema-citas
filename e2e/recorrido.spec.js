@@ -136,7 +136,7 @@ test.describe.serial('Recorrido Art Dent', () => {
     await page.click('a:has-text("Enviar comprobante")');
     await expect(page.locator('#codigo')).toBeVisible();
     await page.selectOption('#canal', 'YAPE');
-    await page.fill('#codigo', '12345678');
+    await page.fill('#codigo', String(100000 + Math.floor(Math.random() * 899999)));
     await page.fill('#nombre', `${PAC.nombre} ${PAC.apellido}`);
     await page.fill('#dni', PAC.dni);
     // Comprobante de prueba: imagen PNG generada en el navegador
