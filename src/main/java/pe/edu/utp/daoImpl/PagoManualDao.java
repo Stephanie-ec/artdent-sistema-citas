@@ -26,7 +26,7 @@ public class PagoManualDao {
         }
     }
     public void solicitar(int cita,String canal,String codigo,String archivo,String nombre,String dni) throws SQLException {
-        if(!Arrays.asList("YAPE","PLIN").contains(canal)||codigo==null||!codigo.matches("[0-9]{6,12}")
+        if(!Arrays.asList("YAPE","PLIN").contains(canal)||codigo==null||!codigo.matches("[0-9]{6}")
                 ||archivo==null||!archivo.matches("[a-f0-9-]{36}\\.png")||nombre==null||!nombre.matches("[\\p{L}' -]{3,100}")||dni==null||!dni.matches("[0-9]{8}"))throw conflicto("Revise el canal, código y datos del titular.");
         try(Connection c=Conexion.getConection()) {
             c.setAutoCommit(false);
