@@ -37,7 +37,7 @@ public class CierrePendientesIT extends DbFixture {
         assertEquals(1,numero("SELECT COUNT(*) FROM SolicitudPago WHERE idSolicitud="+sb+" AND Estado='PENDIENTE'"));
     }
     @Test public void carreraConEfectivoNoDuplicaPagoNiBoleta() throws Exception {
-        int id=cita(1,"Web","10:00"),sol=solicitud(id,"CARRERA-"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT));
+        int id=cita(1,"Web","10:00"),sol=solicitud(id,String.valueOf(200000000L+(long)(Math.random()*799999999L)));
         ExecutorService pool=Executors.newFixedThreadPool(2);CountDownLatch listos=new CountDownLatch(2),salida=new CountDownLatch(1);
         try {
             Future<?> a=pool.submit(()->{listos.countDown();salida.await();try{manual.revisar(sol,2,true,null);}catch(SQLException e){assertEquals("45000",e.getSQLState());}return null;});
@@ -87,7 +87,7 @@ public class CierrePendientesIT extends DbFixture {
         assertEquals(1,numero("SELECT COUNT(*) FROM CorreoPendiente WHERE idCorreo="+correo+" AND Estado='ENVIADO'"));
     }
     @Test public void dosRevisoresNoDuplicanLaBoleta() throws Exception {
-        int id=cita(1,"Web","10:00"),sol=solicitud(id,"REV-"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT));
+        int id=cita(1,"Web","10:00"),sol=solicitud(id,String.valueOf(300000000L+(long)(Math.random()*699999999L)));
         ExecutorService pool=Executors.newFixedThreadPool(2);CountDownLatch listos=new CountDownLatch(2),salida=new CountDownLatch(1);
         Callable<Integer> revision=()->{listos.countDown();assertTrue(salida.await(5,TimeUnit.SECONDS));return manual.revisar(sol,2,true,null);};
         try {
