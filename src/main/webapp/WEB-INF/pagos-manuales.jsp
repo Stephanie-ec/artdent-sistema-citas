@@ -48,7 +48,7 @@
                             <form action="${pageContext.request.contextPath}/PagoManualController" method="post" enctype="multipart/form-data">
                                 <input type="hidden" name="accion" value="solicitar"><input type="hidden" name="cita" value="${citaPago}"><input type="hidden" name="formToken" value="${sessionScope.formToken}">
                                 <label class="form-label" for="canal">Canal</label><select class="form-select mb-2" name="canal" id="canal"><option value="YAPE">Yape</option><option value="PLIN">Plin</option></select>
-                                <label class="form-label" for="codigo">Código de operación</label><input class="form-control mb-2" name="codigo" id="codigo" required minlength="4" maxlength="40" pattern="[A-Za-z0-9-]{4,40}">
+                                <label class="form-label" for="codigo">Código de operación</label><input class="form-control mb-2" name="codigo" id="codigo" required minlength="6" maxlength="12" pattern="[0-9]{6,12}" inputmode="numeric" title="Solo números, de 6 a 12 dígitos (como aparece en Yape o Plin)">
                                 <label class="form-label" for="nombre">Nombre del titular del comprobante</label><input class="form-control mb-2" name="nombre" id="nombre" required minlength="3" maxlength="100">
                                 <label class="form-label" for="dni">DNI del titular</label><input class="form-control mb-2" name="dni" id="dni" required pattern="[0-9]{8}" maxlength="8" inputmode="numeric">
                                 <label class="form-label" for="comprobante">Comprobante JPEG o PNG (máximo 5 MB y 12 megapíxeles)</label><input class="form-control mb-3" type="file" name="comprobante" id="comprobante" accept="image/png,image/jpeg" required>
@@ -67,7 +67,7 @@
     <c:forEach var="s" items="${solicitudes}">
         <section class="card border-0 shadow-sm p-3 mb-3">
             <h3 class="h6">Reserva <c:out value="${s.cita}"/> · <c:out value="${s.canal}"/> · S/ <c:out value="${s.monto}"/></h3>
-            <p class="mb-1">Operación <c:out value="${s.codigo}"/> · <strong><c:out value="${s.estado}"/></strong> · <c:out value="${s.creada}"/></p>
+            <p class="mb-1">Operación <c:out value="${s.codigo}"/> · <span class="badge ${s.estado == 'APROBADA' ? 'bg-success' : (s.estado == 'RECHAZADA' ? 'bg-danger' : 'bg-warning text-dark')}"><c:out value="${s.estado}"/></span> · <c:out value="${s.creada}"/></p>
             <p class="mb-1 small">Paciente: <strong><c:out value="${s.paciente}"/></strong> (DNI <c:out value="${s.dniPaciente}"/>) · Titular del pago: <strong><c:out value="${s.titular}"/></strong> (DNI <c:out value="${s.dniTitular}"/>)
                 <c:choose><c:when test="${s.dniPaciente == s.dniTitular}"><span class="badge bg-success-subtle text-success-emphasis ms-1">Mismo DNI</span></c:when><c:otherwise><span class="badge bg-warning-subtle text-warning-emphasis ms-1">Pagó otra persona: verificar</span></c:otherwise></c:choose></p>
             <c:if test="${not empty s.motivo}"><p class="text-danger small">Motivo: <c:out value="${s.motivo}"/></p></c:if>

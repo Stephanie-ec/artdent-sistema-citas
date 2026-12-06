@@ -41,7 +41,7 @@ public class MigracionIT extends DbFixture {
         int id=cita(3,"Web","10:00");pago(id);
         new pe.edu.utp.daoImpl.GestionCitaDao().cambiarEstado(id,5,2,true);
         int pendiente=cita(1,"Web","11:00");
-        new pe.edu.utp.daoImpl.PagoManualDao().solicitar(pendiente,"PLIN","MIGRACION-123",java.util.UUID.randomUUID()+".png","Paciente Prueba","12345678");
+        new pe.edu.utp.daoImpl.PagoManualDao().solicitar(pendiente,"PLIN","912345678",java.util.UUID.randomUUID()+".png","Paciente Prueba","12345678");
         int clinica=cita(3,"Presencial","12:00");
         try(Statement s=db.createStatement()){s.executeUpdate("UPDATE Cita SET FechaCita='2000-01-03' WHERE idCita="+clinica);}
         new pe.edu.utp.daoImpl.AtencionDao().registrar(clinica,doctor,"Diagnóstico","Tratamiento","");

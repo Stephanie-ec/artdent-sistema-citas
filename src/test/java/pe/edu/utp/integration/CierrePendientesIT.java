@@ -25,7 +25,7 @@ public class CierrePendientesIT extends DbFixture {
         int nueva=solicitud(id,"OP-1234");assertTrue(nueva>s);
     }
     @Test public void aprobacionRepetidaConfirmaUnaSolaBoletaYEvitaOperacionDuplicada() throws Exception {
-        String codigo="OP-"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
+        String codigo=String.valueOf(100000000L+(long)(Math.random()*899999999L));
         int a=cita(1,"Web","10:00"),b=cita(1,"Web","11:00"),sa=solicitud(a,codigo),sb=solicitud(b,codigo);
         manual.revisar(sa,2,true,null);manual.revisar(sa,2,true,null);
         assertFalse(manual.revisarResultado(sa,2,true,null).modificada);
