@@ -273,7 +273,7 @@
                                                                 <c:when test="${(reserva.estado == 'Confirmado' || reserva.estado == 'Reprogramado') && (sessionScope.TipoRol == 'Odontologo' || sessionScope.TipoRol == 'Administrador')}">
                                                                     <form action="AtencionController" method="get" class="d-inline">
                                                                         <input type="hidden" name="cita" value="${reserva.idReserva}" />
-                                                                        <button class="btn btn-accion btn-success" type="submit" title="Completar atención"><i class="bi bi-clipboard2-check"></i></button>
+                                                                        <button class="btn btn-accion btn-success" type="submit" title="Finalizar atención"><i class="bi bi-clipboard2-check"></i></button>
                                                                     </form>
                                                                 </c:when>
                                                             </c:choose>
@@ -381,7 +381,7 @@
                                                                 <c:when test="${(cita.estado == 'Confirmado' || cita.estado == 'Reprogramado') && (sessionScope.TipoRol == 'Odontologo' || sessionScope.TipoRol == 'Administrador')}">
                                                                     <form action="AtencionController" method="get" class="d-inline">
                                                                         <input type="hidden" name="cita" value="${cita.idCita}" />
-                                                                        <button class="btn btn-accion btn-success" type="submit" title="Completar atención"><i class="bi bi-clipboard2-check"></i></button>
+                                                                        <button class="btn btn-accion btn-success" type="submit" title="Finalizar atención"><i class="bi bi-clipboard2-check"></i></button>
                                                                     </form>
                                                                 </c:when>
                                                             </c:choose>

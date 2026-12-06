@@ -122,25 +122,58 @@ public class UsuarioController extends HttpServlet {
             if(error==null && (!correo.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$") || correo.length()>100))error="Ingrese un correo electronico valido.";
             if(error==null && (direccion.isEmpty()||direccion.length()>100))error="Ingrese una direccion de hasta 100 caracteres.";
             String clave=req.getParameter("clave"); if(clave==null)clave="";
-            if(error==null && ((nuevo||!clave.isEmpty()) && (clave.length()<6||clave.length()>30)))error="La contrasena debe tener entre 6 y 30 caracteres.";
+            // P-02: en el alta la clave la genera el sistema, no se escribe a mano.
+            if(error==null && !nuevo && !clave.isEmpty() && (clave.length()<6||clave.length()>30))error="La contrasena debe tener entre 6 y 30 caracteres.";
             if(error!=null){aviso(res,error);return;}
             java.time.LocalDate nacimiento=java.time.LocalDate.parse(texto(req,"fechanacimiento"));
             if(nacimiento.isAfter(java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")))){aviso(res,"La fecha de nacimiento no puede ser futura.");return;}
             int rol=Integer.parseInt(texto(req,"rol")),id=nuevo?0:Integer.parseInt(texto(req,"id"));
             if(rol<1||rol>3||(!nuevo&&id<=0)){aviso(res,"Seleccione un usuario y un rol validos.");return;}
             if(usuarioDAO.existeDni(dni,id)){aviso(res,"El DNI ya se encuentra registrado.");return;}
+            // P-06: el COP identifica al odontólogo en el padrón del Colegio Odontológico del Perú.
+            String cop=texto(req,"cop");
+            if(rol==3 && !cop.isEmpty() && !cop.matches("\\d{4,6}")){aviso(res,"El COP debe tener entre 4 y 6 digitos. Verifiquelo en el padron del Colegio Odontologico del Peru.");return;}
+            if(nuevo && rol==3 && cop.isEmpty()){aviso(res,"Ingrese el COP del odontologo. Puede verificarlo en el padron del Colegio Odontologico del Peru.");return;}
             if(nuevo) {
                 error=pe.edu.utp.utils.ReniecService.validarIdentidad(dni,nombre,apellido);
                 if(error!=null){aviso(res,error);return;}
             }
+            // P-02: la cuenta nueva nace con una clave temporal de un solo uso.
+            String temporal=nuevo?pe.edu.utp.utils.ClaveTemporal.generar():null;
+            if(temporal!=null)clave=temporal;
             Usuario usuario=new Usuario(id,nombre,apellido,Integer.parseInt(dni),texto(req,"telefono"),correo,direccion,nacimiento.toString(),clave,rol);
+            usuario.setCop(cop);
             boolean ok=nuevo?usuarioDAO.registrarUsuario(usuario):usuarioDAO.actualizarUsuario(usuario);
             if(!ok){aviso(res,"No se pudo guardar el usuario. Verifique el DNI e intente nuevamente.");return;}
+            if(temporal!=null){
+                usuarioDAO.restablecerClaveTemporal(usuario.getIdUsuario(),pe.edu.utp.utils.SecurityUtils.hashPassword(temporal));
+                javax.servlet.http.HttpSession sesion=req.getSession(false);
+                if(sesion!=null){
+                    sesion.setAttribute("claveTemporal",temporal);
+                    sesion.setAttribute("claveTemporalUsuario",usuario.getNombre()+" "+usuario.getApellido());
+                }
+                enviarCredenciales(usuario,temporal);
+            }
             if(nuevo&&rol==3)res.sendRedirect("UsuarioController?action=disponibilidad&id="+usuario.getIdUsuario()+"&msg=configureDisponibilidad");
             else res.sendRedirect("UsuarioController?action=list&msg="+(nuevo?"usuarioCreadoOk":"usuarioActualizadoOk"));
         } catch(java.time.format.DateTimeParseException|NumberFormatException e) {
             aviso(res,"Revise la fecha de nacimiento, el DNI y el rol del usuario.");
         } catch(IllegalStateException e) { aviso(res,"No se pudo verificar o guardar el usuario. Intente nuevamente."); }
+    }
+
+    /** P-02: envía la clave temporal al correo del usuario, sin pasar por la cola de citas. */
+    private void enviarCredenciales(Usuario usuario,String temporal) {
+        String correo=usuario.getCorreoElectronico();
+        if(correo==null||correo.trim().isEmpty())return;
+        String mensaje="Hola "+usuario.getNombre()+" "+usuario.getApellido()+":\n"
+                +"Se creo su cuenta de acceso al sistema ArtDent.\n"
+                +"Usuario (DNI): "+String.format("%08d",usuario.getDni())+"\n"
+                +"Contrasena temporal: "+temporal+"\n"
+                +"Al ingresar, el sistema le pedira cambiar la contrasena. Esta clave no se volvera a mostrar.\n"
+                +"Si no reconoce esta cuenta, comuniquese con la administracion de ArtDent.";
+        boolean enviado=pe.edu.utp.utils.EmailService.sendEmail(correo.trim(),"Credenciales de acceso a ArtDent",mensaje);
+        pe.edu.utp.utils.EventoService.info("Usuarios","Alta de usuario id "+usuario.getIdUsuario()
+                +": credenciales "+(enviado?"enviadas por correo":"no enviadas (revise la configuracion de correo)"));
     }
 
     private void showEditForm(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

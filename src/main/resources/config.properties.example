@@ -20,6 +20,14 @@ mail.smtp.auth=true
 mail.smtp.starttls=true
 mail.smtp.ssl=false
 
+# Correo por API HTTPS (Railway bloquea la salida SMTP). Vacío = SMTP clásico.
+# Proveedores: brevo | resend. La clave se obtiene en el panel del proveedor.
+# Ejemplo Brevo: mail.api.provider=brevo y mail.api.key=xkeysib-...
+mail.api.provider=
+mail.api.key=
+# Opcional: sobrescribir el endpoint del proveedor.
+mail.api.url=
+
 # Habilitar IA solo con una clave y un modelo admitido por la cuenta Gemini.
 gemini.enabled=false
 gemini.api.key=
@@ -46,5 +54,7 @@ mp.enabled=false
 mp.public.key=
 # Access Token de PRUEBA del panel de Mercado Pago (nunca en el frontend ni en el repositorio).
 mp.access.token=
+# Solo pruebas: correo del comprador de prueba. Vacío en producción (se usa el del paciente).
+mp.test.payer.email=
 # URL absoluta del servidor para el retorno del checkout (https en producción).
 mp.base.url=http://localhost:8080/ArtDent

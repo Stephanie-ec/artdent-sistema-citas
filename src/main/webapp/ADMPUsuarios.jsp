@@ -30,6 +30,15 @@
             <!-- Main Content -->
             <main class="col-md-9 ms-sm-auto col-lg-10 p-4">
                 <c:choose>
+                    <c:when test="${param.msg == 'usuarioCreadoOk' && not empty sessionScope.claveTemporal}">
+                        <div class="alert alert-warning" role="status">
+                            <strong>Usuario registrado. Contraseña temporal de <c:out value="${sessionScope.claveTemporalUsuario}"/>:</strong>
+                            <span class="badge bg-dark font-monospace fs-6"><c:out value="${sessionScope.claveTemporal}"/></span>
+                            <div class="small mt-1">Cópiela y entréguela al usuario. También se intentó enviar al correo registrado y el sistema le exigirá cambiarla en su próximo ingreso.</div>
+                            <c:remove var="claveTemporal" scope="session"/>
+                            <c:remove var="claveTemporalUsuario" scope="session"/>
+                        </div>
+                    </c:when>
                     <c:when test="${param.msg == 'usuarioCreadoOk'}"><div class="alert alert-success" role="status">Usuario registrado correctamente.</div></c:when>
                     <c:when test="${param.msg == 'usuarioActualizadoOk'}"><div class="alert alert-success" role="status">Usuario actualizado correctamente.</div></c:when>
                     <c:when test="${param.msg == 'usuarioDesactivadoOk'}"><div class="alert alert-success" role="status">Usuario desactivado. Su historial se conserva.</div></c:when>
@@ -197,9 +206,12 @@
                             </div>
                         </div>
                         <div class="mb-4">
-                            <label for="clave" class="form-label fw-semibold">Contraseña Inicial <span class="text-danger">*</span></label>
-                            <input type="password" class="form-control" id="clave" name="clave" placeholder="Entre 6 y 30 caracteres" minlength="6" maxlength="30" required>
-                            <small class="text-muted">Se almacenará encriptada con algoritmo seguro BCrypt.</small>
+                            <label for="cop" class="form-label fw-semibold">COP (Colegio Odontológico del Perú)</label>
+                            <input type="text" class="form-control" id="cop" name="cop" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="Solo para odontólogos">
+                            <small class="text-muted">Obligatorio para odontólogos. Verifíquelo en el <a href="https://www.cpo.org.pe/" target="_blank" rel="noopener">padrón del Colegio Odontológico del Perú</a>.</small>
+                        </div>
+                        <div class="alert alert-info py-2 small mb-4">
+                            <i class="bi bi-envelope-check-fill me-1"></i>El sistema generará una contraseña temporal, la mostrará una sola vez y la enviará al correo registrado. Al ingresar, el usuario deberá cambiarla.
                         </div>
                         <div class="d-flex justify-content-end gap-2">
                             <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancelar</button>

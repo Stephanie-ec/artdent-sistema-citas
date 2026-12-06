@@ -63,6 +63,16 @@
                         <p class="text-muted small">Ingresa tus credenciales del personal institucional</p>
                     </div>
 
+                    <% if ("1".equals(request.getParameter("recuperacion"))) { %>
+                        <div class="alert alert-success small" role="status">
+                            <i class="bi bi-envelope-check-fill me-1"></i>Si el DNI está registrado, enviamos una contraseña temporal al correo registrado. Revise también la bandeja de spam.
+                        </div>
+                    <% } else if ("0".equals(request.getParameter("recuperacion"))) { %>
+                        <div class="alert alert-warning small" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>La recuperación por correo no está disponible en este momento. Comuníquese con la administración de ArtDent.
+                        </div>
+                    <% } %>
+
                     <form action="InicioSesionController" method="POST">
                         <div class="mb-3">
                             <label for="document" class="form-label fw-semibold small text-muted">Nro. de Documento (DNI)</label>
@@ -85,6 +95,17 @@
                                 </button>
                             </div>
                         </div>
+
+                        <details class="mb-3">
+                            <summary class="small text-brand-primary fw-semibold" style="cursor:pointer;">¿Olvidaste tu contraseña?</summary>
+                            <form action="RecuperarClaveController" method="POST" class="border rounded-3 p-3 mt-2 bg-light">
+                                <label class="form-label small text-muted" for="recuperarDni">Escribe tu DNI y enviaremos una contraseña temporal al correo registrado.</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="recuperarDni" name="document" maxlength="8" pattern="[0-9]{8}" placeholder="DNI (8 dígitos)" required>
+                                    <button class="btn btn-outline-primary" type="submit">Enviar</button>
+                                </div>
+                            </form>
+                        </details>
 
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div class="form-check">
