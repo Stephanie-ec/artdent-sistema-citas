@@ -25,6 +25,13 @@ import pe.edu.utp.utils.SecurityUtils;
  * @author Christhian
  */
 public class UsuarioDaoImpl implements UsuarioDao {
+    /** Fotos del equipo de demostración (por DNI); el resto muestra sus iniciales. */
+    private static final java.util.Map<String,String> FOTOS_EQUIPO = java.util.Map.of(
+            "71458236", "img/equipo/lucia.jpg",
+            "70096374", "img/equipo/ruben.jpg",
+            "44518273", "img/equipo/luis.jpg",
+            "46738291", "img/equipo/juan.jpg");
+
 
     @Override
     public List<InicioSesionDTO> login(String dni, String password) {
@@ -235,7 +242,7 @@ public class UsuarioDaoImpl implements UsuarioDao {
                 medico.setIdUsuario(res.getInt("idUsuario"));
                 medico.setApellido(res.getString("Apellido"));
                 medico.setNombre(res.getString("Nombre"));
-                if("71458236".equals(res.getString("DNI")))medico.setFotoPerfil("img/equipo/lucia.jpg");
+                medico.setFotoPerfil(FOTOS_EQUIPO.get(res.getString("DNI")));
                 medicos.add(medico);
             }
         } catch (SQLException e) {

@@ -347,7 +347,7 @@
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="card doctor-card h-100"><div class="card-body text-center p-4">
                         <c:choose><c:when test="${not empty especialista.fotoPerfil}">
-                            <img src="${pageContext.request.contextPath}/img/equipo/lucia.jpg" alt="Odontóloga Lucía" class="rounded-circle" width="120" height="120" style="object-fit:cover">
+                            <img src="${pageContext.request.contextPath}/${especialista.fotoPerfil}" alt="<c:out value='${especialista.nombre}'/>" class="rounded-circle" width="120" height="120" style="object-fit:cover">
                         </c:when><c:otherwise><div class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white" style="width:120px;height:120px;font-size:2.4rem;background:linear-gradient(135deg,#2E9CCA,#1F6F94);letter-spacing:1px" aria-hidden="true">${fn:toUpperCase(fn:substring(especialista.nombre,0,1))}${fn:toUpperCase(fn:substring(especialista.apellido,0,1))}</div></c:otherwise></c:choose>
                         <h3 class="h5 fw-bold text-brand-dark mt-3"><c:out value="${especialista.nombre}"/> <c:out value="${especialista.apellido}"/></h3>
                         <p class="text-muted mb-0">Odontólogo del equipo ArtDent</p>
