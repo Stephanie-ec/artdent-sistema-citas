@@ -83,7 +83,7 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead style="background-color: #edf7fa; color: var(--artdent-dark);">
                                 <tr>
-                                    <th class="ps-4 py-3">ID</th>
+                                    <th class="ps-4 py-3">N.°</th>
                                     <th class="py-3">DNI</th>
                                     <th class="py-3">Personal</th>
                                     <th class="py-3">Teléfono</th>
@@ -94,9 +94,9 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <c:forEach var="usuario" items="${usuarios}">
+                                <c:forEach var="usuario" items="${usuarios}" varStatus="fila">
                                     <tr>
-                                        <td class="ps-4 fw-bold text-muted">${usuario.idUsuario}</td>
+                                        <td class="ps-4 fw-bold text-muted">${fila.count}</td>
                                         <td><span class="badge bg-light text-dark border font-monospace px-2 py-1">${usuario.dni}</span></td>
                                         <td class="fw-semibold text-dark">
                                             <i class="bi bi-person-circle me-2" style="color: var(--artdent-primary);"></i>${usuario.nombre} ${usuario.apellido}
