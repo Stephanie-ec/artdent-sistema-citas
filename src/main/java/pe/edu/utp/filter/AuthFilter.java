@@ -61,6 +61,8 @@ public class AuthFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
+        // Tildes y ñ: fijar UTF-8 antes de que cualquier filtro lea parámetros (Tomcat usa ISO-8859-1 por defecto).
+        if (request.getCharacterEncoding() == null) request.setCharacterEncoding("UTF-8");
 
         String ruta = request.getServletPath();
         if (ruta == null) {
