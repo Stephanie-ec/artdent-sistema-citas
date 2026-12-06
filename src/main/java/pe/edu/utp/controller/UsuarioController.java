@@ -123,7 +123,7 @@ public class UsuarioController extends HttpServlet {
             if(error==null && (direccion.isEmpty()||direccion.length()>100))error="Ingrese una direccion de hasta 100 caracteres.";
             String clave=req.getParameter("clave"); if(clave==null)clave="";
             // P-02: en el alta la clave la genera el sistema, no se escribe a mano.
-            if(error==null && !nuevo && !clave.isEmpty() && (clave.length()<6||clave.length()>30))error="La contrasena debe tener entre 6 y 30 caracteres.";
+            if(error==null && !nuevo && !clave.isEmpty() && (clave.length()<6||clave.length()>30))error="La contraseña debe tener entre 6 y 30 caracteres.";
             if(error!=null){aviso(res,error);return;}
             java.time.LocalDate nacimiento=java.time.LocalDate.parse(texto(req,"fechanacimiento"));
             if(nacimiento.isAfter(java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")))){aviso(res,"La fecha de nacimiento no puede ser futura.");return;}
@@ -166,14 +166,14 @@ public class UsuarioController extends HttpServlet {
         String correo=usuario.getCorreoElectronico();
         if(correo==null||correo.trim().isEmpty())return;
         String mensaje="Hola "+usuario.getNombre()+" "+usuario.getApellido()+":\n"
-                +"Se creo su cuenta de acceso al sistema ArtDent.\n"
+                +"Se creó su cuenta de acceso al sistema ArtDent.\n"
                 +"Usuario (DNI): "+String.format("%08d",usuario.getDni())+"\n"
-                +"Contrasena temporal: "+temporal+"\n"
-                +"Al ingresar, el sistema le pedira cambiar la contrasena. Esta clave no se volvera a mostrar.\n"
-                +"Si no reconoce esta cuenta, comuniquese con la administracion de ArtDent.";
+                +"Contraseña temporal: "+temporal+"\n"
+                +"Al ingresar, el sistema le pedirá cambiar la contraseña. Esta clave no se volverá a mostrar.\n"
+                +"Si no reconoce esta cuenta, comuníquese con la administración de ArtDent.";
         boolean enviado=pe.edu.utp.utils.EmailService.sendEmail(correo.trim(),"Credenciales de acceso a ArtDent",mensaje);
         pe.edu.utp.utils.EventoService.info("Usuarios","Alta de usuario id "+usuario.getIdUsuario()
-                +": credenciales "+(enviado?"enviadas por correo":"no enviadas (revise la configuracion de correo)"));
+                +": credenciales "+(enviado?"enviadas por correo":"no enviadas (revise la configuración de correo)"));
     }
 
     private void showEditForm(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
