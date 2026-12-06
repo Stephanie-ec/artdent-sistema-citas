@@ -14,15 +14,15 @@ public class CierrePendientesIT extends DbFixture {
         return numero("SELECT MAX(idSolicitud) FROM SolicitudPago WHERE Cita_idCita="+cita);
     }
     @Test public void solicitudNoEsPagoYRechazoPermiteNuevoComprobante() throws Exception {
-        int id=cita(1,"Web","10:00"),s=solicitud(id,"OP-1234");
+        int id=cita(1,"Web","10:00"),s=solicitud(id,"12341234");
         assertEquals(0,numero("SELECT COUNT(*) FROM Pago WHERE Cita_idCita="+id));
         assertEquals(1,numero("SELECT Estado_idEstado FROM Cita WHERE idCita="+id));
-        assertThrows(SQLException.class,()->solicitud(id,"OTRA-123"));
+        assertThrows(SQLException.class,()->solicitud(id,"98769876"));
         assertThrows(SQLException.class,()->manual.revisar(s,doctor,true,null));
         manual.revisar(s,2,false,"No se encontró el movimiento");
         assertThrows(SQLException.class,()->manual.revisar(s,2,true,null));
         assertEquals(1,numero("SELECT Estado_idEstado FROM Cita WHERE idCita="+id));
-        int nueva=solicitud(id,"OP-1234");assertTrue(nueva>s);
+        int nueva=solicitud(id,"12341234");assertTrue(nueva>s);
     }
     @Test public void aprobacionRepetidaConfirmaUnaSolaBoletaYEvitaOperacionDuplicada() throws Exception {
         String codigo=String.valueOf(100000000L+(long)(Math.random()*899999999L));
@@ -48,7 +48,7 @@ public class CierrePendientesIT extends DbFixture {
         }finally{salida.countDown();pool.shutdownNow();}
     }
     @Test public void canceladaRechazaAprobacionYDevolucionConservaBoleta() throws Exception {
-        int id=cita(1,"Web","10:00"),sol=solicitud(id,"CANCEL-1234");
+        int id=cita(1,"Web","10:00"),sol=solicitud(id,"45674567");
         new GestionCitaDao().cambiarEstado(id,5,2,true);
         assertThrows(SQLException.class,()->manual.revisar(sol,2,true,null));
         int otra=cita(3,"Presencial","11:00");pago(otra);new GestionCitaDao().cambiarEstado(otra,5,2,false);
