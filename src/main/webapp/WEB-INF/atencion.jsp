@@ -33,7 +33,7 @@
             </dl>
         </c:when>
         <c:when test="${ficha.Estado_idEstado == 3 || ficha.Estado_idEstado == 4}">
-            <form action="${pageContext.request.contextPath}/AtencionController" method="post" class="card border-0 shadow-sm p-4">
+            <form action="${pageContext.request.contextPath}/AtencionController" method="post" class="card border-0 shadow-sm p-4" onsubmit="return confirm('¿Finalizar la atención? La ficha quedará guardada con su autor y fecha, y la cita se marcará como completada.');">
                 <input type="hidden" name="cita" value="${ficha.idCita}">
                 <input type="hidden" name="formToken" value="${sessionScope.formToken}">
                 <label for="diagnostico" class="form-label">Diagnóstico</label>
@@ -43,7 +43,7 @@
                 <label for="observaciones" class="form-label">Observaciones (opcional)</label>
                 <textarea id="observaciones" name="observaciones" class="form-control mb-3" maxlength="2000" rows="3"></textarea>
                 <p class="text-muted small">Revise los datos antes de guardar. La ficha conserva el autor y la fecha y finaliza la atención.</p>
-                <button class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Guardar ficha y finalizar atención</button>
+                <button class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Finalizar atención</button>
             </form>
         </c:when>
         <c:otherwise><p class="alert alert-info">No hay ficha registrada. El estado de esta cita no permite finalizar una nueva atención.</p></c:otherwise>

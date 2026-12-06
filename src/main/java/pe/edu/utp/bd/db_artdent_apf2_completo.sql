@@ -68,9 +68,11 @@ CREATE TABLE Usuario (
   IntentosFallidos  TINYINT NOT NULL DEFAULT 0,
   BloqueadoHasta    DATETIME NULL,
   DebeCambiarClave  TINYINT(1) NOT NULL DEFAULT 0,  -- R-08: clave temporal pendiente de cambio
+  COP               VARCHAR(6) NULL,                -- P-06: Colegio Odontológico del Perú (odontólogos)
   Rol_idRol         INT NOT NULL,
   PRIMARY KEY (idUsuario),
   UNIQUE KEY DNI_UNIQUE (DNI),
+  UNIQUE KEY COP_UNIQUE (COP),
   KEY fk_Usuario_Rol_idx (Rol_idRol),
   CONSTRAINT chk_Usuario_DNI      CHECK (DNI REGEXP '^[0-9]{8}$'),
   CONSTRAINT chk_Usuario_Telefono CHECK (Telefono REGEXP '^9[0-9]{8}$'),
@@ -300,11 +302,11 @@ INSERT INTO Servicio (idServicio, TipoServicio, Lema, Descripcion, Respuesta, Co
   (8,'Carillas Dentales','Carillas de porcelana desde S/ 1,500 por pieza.','Carillas de porcelana a medida para corregir forma, color y desgastes. El precio corresponde a una pieza; el total se calcula según el número de piezas.','Indicado para mejorar la estética de dientes manchados, desgastados o con espacios leves.',1500.00,'img/servicios/carillas.png',1);
 
 -- Usuarios con claves (compatibles con SHA-256 de SecurityUtils y fallback en texto plano)
-INSERT INTO Usuario (idUsuario, Nombre, Apellido, DNI, Telefono, CorreoElectronico, Direccion, FechaNacimiento, Clave, Rol_idRol) VALUES 
-  (1, 'Juan David', 'Fernández Gomez', '48223344', '987101222', 'ana.fernandez@artdent.com', 'Calle Lima 123', '2000-09-30', '123', 1),
-  (2, 'Ethelvina Georgina', 'Soto Vergara', '78223344', '987115982', 'ethelvina.soto@artdent.com', 'Calle Pacasmayo 486', '2004-09-30', '1234', 2),
-  (4, 'Ruben', 'Cuadros', '70096374', '999999999', 'ruben.cuadros@artdent.com', 'Av. Lima Sur 250', '2000-12-01', '1234', 3),
-  (5, 'Andrea', 'Ipanaqué Vásquez', '75121424', '912384007', 'ipv5@gmail.com', 'Cono este', '2004-02-19', '1234', 1);
+INSERT INTO Usuario (idUsuario, Nombre, Apellido, DNI, Telefono, CorreoElectronico, Direccion, FechaNacimiento, Clave, Rol_idRol, COP) VALUES 
+  (1, 'Ana', 'Fernández Ruiz', '48223344', '987101222', 'ana.fernandez@artdent.com', 'Calle Lima 123', '2000-09-30', '123', 1, NULL),
+  (2, 'Ethelvina Georgina', 'Soto Vergara', '78223344', '987115982', 'ethelvina.soto@artdent.com', 'Calle Pacasmayo 486', '2004-09-30', '1234', 2, NULL),
+  (4, 'Ruben', 'Cuadros', '70096374', '999999999', 'ruben.cuadros@artdent.com', 'Av. Lima Sur 250', '2000-12-01', '1234', 3, '12345'),
+  (5, 'Andrea', 'Ipanaqué Vásquez', '75121424', '912384007', 'ipv5@gmail.com', 'Cono este', '2004-02-19', '1234', 1, NULL);
 
 -- Horarios asignados al odontólogo (idUsuario = 4) de Lunes a Viernes
 INSERT INTO Usuario_Horario (Usuario_idUsuario, Horario_idHorario) VALUES 

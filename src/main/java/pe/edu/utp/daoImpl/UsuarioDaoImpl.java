@@ -372,6 +372,8 @@ public class UsuarioDaoImpl implements UsuarioDao {
                 try (PreparedStatement id = conn.prepareStatement("SELECT LAST_INSERT_ID()"); ResultSet rs = id.executeQuery()) {
                     if (rs.next()) usuario.setIdUsuario(rs.getInt(1));
                 }
+                // P-06: el procedimiento no recibe el COP, se completa en el mismo alta.
+                guardarCop(conn, usuario);
             }
 
         } catch (SQLException e) {
@@ -411,6 +413,11 @@ public class UsuarioDaoImpl implements UsuarioDao {
                     usuario.setClave(res.getString("Clave"));
                     usuario.setRol_idRol(res.getInt("Rol_idRol"));
                     usuario.setRol(res.getString("RolN"));
+                    try {
+                        usuario.setCop(res.getString("COP"));
+                    } catch (SQLException sinColumna) {
+                        // Instalaciones sin el ALTER de cierre: el resto del usuario sigue disponible.
+                    }
                 }
             }
 
@@ -419,6 +426,31 @@ public class UsuarioDaoImpl implements UsuarioDao {
         }
 
         return usuario;
+    }
+
+    @Override
+    public Usuario obtenerPorDni(String dni) {
+        if (dni == null || !dni.trim().matches("\\d{8}")) return null;
+        String sql = "SELECT idUsuario, Nombre, Apellido, DNI, CorreoElectronico, Rol_idRol "
+                + "FROM Usuario WHERE DNI = ? AND Activo = 1";
+        try (Connection conn = Conexion.getConection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, dni.trim());
+            try (ResultSet res = stmt.executeQuery()) {
+                if (!res.next()) return null;
+                Usuario usuario = new Usuario();
+                usuario.setIdUsuario(res.getInt("idUsuario"));
+                usuario.setNombre(res.getString("Nombre"));
+                usuario.setApellido(res.getString("Apellido"));
+                usuario.setDni(res.getInt("DNI"));
+                usuario.setCorreoElectronico(res.getString("CorreoElectronico"));
+                usuario.setRol_idRol(res.getInt("Rol_idRol"));
+                return usuario;
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al buscar usuario por DNI: " + e.getMessage());
+            return null;
+        }
     }
 
     @Override
@@ -448,12 +480,26 @@ public class UsuarioDaoImpl implements UsuarioDao {
             stmt.setInt(10, usuario.getRol_idRol());
 
             resultado = stmt.executeUpdate() > 0;
+            if (resultado) guardarCop(conn, usuario);
 
         } catch (SQLException e) {
             System.out.println("Error al actualizar usuario: " + e);
         }
 
         return resultado;
+    }
+
+    /** Copia el COP a la columna nueva; si la BD aún no tiene la columna, el alta sigue válida. */
+    private void guardarCop(Connection conn, Usuario usuario) {
+        String cop = usuario.getCop() == null ? "" : usuario.getCop().trim();
+        if (cop.isEmpty()) return;
+        try (PreparedStatement stmt = conn.prepareStatement("UPDATE Usuario SET COP = ? WHERE idUsuario = ?")) {
+            stmt.setString(1, cop);
+            stmt.setInt(2, usuario.getIdUsuario());
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("No se pudo guardar el COP: " + e.getMessage());
+        }
     }
 
     @Override

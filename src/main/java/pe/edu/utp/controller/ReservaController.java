@@ -154,6 +154,12 @@ public class ReservaController extends HttpServlet {
             Object idObj = request.getSession().getAttribute("idUsuario");
             int idOdontologo = (idObj instanceof Integer) ? (Integer) idObj : -1;
             idsPropios = citaDao.idsCitasDeOdontologo(idOdontologo);
+        } else {
+            // P-05: la secretaría y el administrador pueden ver la agenda de un odontólogo concreto.
+            Integer filtro = filtroOdontologo(request);
+            if (filtro != null) idsPropios = citaDao.idsCitasDeOdontologo(filtro);
+            request.setAttribute("odontologos", new pe.edu.utp.daoImpl.UsuarioDaoImpl().obtenerMedicosDisponibles());
+            request.setAttribute("filtroOdontologo", filtro);
         }
 
         for (String dia : diasSemana) {
@@ -200,6 +206,29 @@ public class ReservaController extends HttpServlet {
         request.setAttribute("semanaActual", semanaActual); // Add this line to pass the current week to the JSP
 
         request.getRequestDispatcher("PDCCalendario.jsp").forward(request, response);
+    }
+
+    /** Odontólogo elegido en el calendario; se guarda en sesión para conservarlo al cambiar de semana. */
+    private Integer filtroOdontologo(HttpServletRequest request) {
+        String parametro = request.getParameter("idOdontologo");
+        if (parametro != null) {
+            if (parametro.trim().isEmpty()) {
+                request.getSession().removeAttribute("idOdontologoAgenda");
+                return null;
+            }
+            try {
+                int id = Integer.parseInt(parametro.trim());
+                if (id > 0) {
+                    request.getSession().setAttribute("idOdontologoAgenda", id);
+                    return id;
+                }
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            return null;
+        }
+        Object guardado = request.getSession().getAttribute("idOdontologoAgenda");
+        return guardado instanceof Integer ? (Integer) guardado : null;
     }
 
     private void cambiarSemanaYListarReservasPorSemana(HttpServletRequest request, HttpServletResponse response, int cambio)

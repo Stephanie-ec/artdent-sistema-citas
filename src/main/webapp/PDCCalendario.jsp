@@ -256,6 +256,17 @@
                         <span class="text-muted"><%= rangoTexto%></span>
                     </div>
                     <div class="d-flex align-items-center">
+                        <c:if test="${sessionScope.TipoRol != 'Odontologo'}">
+                            <form action="ReservaController" method="get" class="d-flex align-items-center me-2">
+                                <input type="hidden" name="accion" value="listarReservasPorDia">
+                                <select class="form-select form-select-sm" name="idOdontologo" onchange="this.form.submit()" title="Ver la agenda de un odontólogo">
+                                    <option value="">Todos los odontólogos</option>
+                                    <c:forEach var="med" items="${odontologos}">
+                                        <option value="${med.idUsuario}" ${filtroOdontologo == med.idUsuario ? 'selected' : ''}>Dr(a). ${med.nombre} ${med.apellido}</option>
+                                    </c:forEach>
+                                </select>
+                            </form>
+                        </c:if>
                         <a class="btn btn-outline-primary me-2" href="ReservaController?accion=hoy">Hoy</a>
                         <a class="btn btn-primary me-1" href="ReservaController?accion=semanaAnterior"><i class="bi bi-arrow-left"></i></a>
                         <a class="btn btn-primary" href="ReservaController?accion=semanaSiguiente"><i class="bi bi-arrow-right"></i></a>
@@ -403,12 +414,12 @@
                                 <p><strong>Descripción:</strong> <span id="reservaDescripcion"></span></p>
                             </div>
                             <div class="modal-footer d-flex justify-content-between">
-                                <c:if test="${sessionScope.TipoRol == 'Odontologo' || sessionScope.TipoRol == 'Administrador'}"><form id="formCompletarReserva" action="AtencionController" method="get" style="display: none; margin: 0;">
+                                <c:if test="${sessionScope.TipoRol == 'Odontologo' || sessionScope.TipoRol == 'Administrador'}"><form id="formCompletarReserva" action="AtencionController" method="get" style="display: none; margin: 0;" onsubmit="return confirm('¿Finalizar la atención? Se abrirá la ficha clínica y la cita quedará completada al guardarla.');">
                                     <input type="hidden" name="cita" id="btnIdReserva" value="" />
                                     <input type="hidden" name="estado" id="btnEstadoReserva" value="Confirmado" />
                                     <input type="hidden" name="accion" value="updateEstadoCompletado" />
                                     <button class="btn btn-success fw-bold" type="submit">
-                                        <i class="bi bi-check2-circle me-1"></i>Registrar ficha clínica y finalizar
+                                        <i class="bi bi-check2-circle me-1"></i>Finalizar atención
                                     </button>
                                 </form></c:if>
                                 <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Cerrar</button>
@@ -435,12 +446,12 @@
                                 <p><strong>Importe:</strong> <span id="citaCosto"></span></p>
                             </div>
                             <div class="modal-footer d-flex justify-content-between">
-                                <c:if test="${sessionScope.TipoRol == 'Odontologo' || sessionScope.TipoRol == 'Administrador'}"><form id="formCompletarCita" action="AtencionController" method="get" style="display: none; margin: 0;">
+                                <c:if test="${sessionScope.TipoRol == 'Odontologo' || sessionScope.TipoRol == 'Administrador'}"><form id="formCompletarCita" action="AtencionController" method="get" style="display: none; margin: 0;" onsubmit="return confirm('¿Finalizar la atención? Se abrirá la ficha clínica y la cita quedará completada al guardarla.');">
                                     <input type="hidden" name="cita" id="btnIdCita" value="" />
                                     <input type="hidden" name="estado" id="btnEstadoCita" value="Confirmado" />
                                     <input type="hidden" name="accion" value="updateEstadoCompletadoCita" />
                                     <button class="btn btn-success fw-bold" type="submit">
-                                        <i class="bi bi-check2-circle me-1"></i>Registrar ficha clínica y finalizar
+                                        <i class="bi bi-check2-circle me-1"></i>Finalizar atención
                                     </button>
                                 </form></c:if>
                                 <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Cerrar</button>

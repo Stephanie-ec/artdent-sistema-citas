@@ -16,6 +16,7 @@ import pe.edu.utp.utils.ConfigLoader;
 import pe.edu.utp.utils.EventoService;
 import pe.edu.utp.utils.FormToken;
 import pe.edu.utp.utils.MercadoPagoService;
+import pe.edu.utp.utils.NotificacionService;
 
 /**
  * R-01: pago en línea con Checkout Pro.
@@ -77,7 +78,7 @@ public class PagoEnLineaController extends HttpServlet {
             String titulo = "Art Dent - " + datos.get("servicio") + " (ART-RES-" + String.format(java.util.Locale.ROOT, "%05d", idCita) + ")";
             String cuerpo = MercadoPagoService.construirPreferencia(idCita, titulo, monto,
                     String.valueOf(datos.get("paciente")), String.valueOf(datos.get("dni")),
-                    datos.get("correo") == null ? null : String.valueOf(datos.get("correo")),
+                    MercadoPagoService.correoPagador(datos.get("correo") == null ? null : String.valueOf(datos.get("correo"))),
                     urlRetorno(req, "retorno"), urlRetorno(req, "notificacion"));
             Map<String, String> preferencia = MercadoPagoService.crearPreferencia(cuerpo);
             EventoService.info("Pagos", "Preferencia de pago en línea creada para la cita " + idCita);
@@ -243,6 +244,12 @@ public class PagoEnLineaController extends HttpServlet {
             EventoService.info("Pagos", "Pago en línea aprobado para la cita " + idCita);
             r.codigoBoleta = boleta.getCodigoBoletaCompleto();
             r.mensaje = "Pago aprobado. Su reserva quedó pagada y la boleta fue emitida.";
+            // R-02: el paciente recibe la boleta por correo al aprobarse el pago en línea.
+            NotificacionService.notificar(idCita, 3, "Pago aprobado - Boleta " + r.codigoBoleta,
+                    null, "Su pago fue aprobado. Reserva ART-RES-"
+                    + String.format(java.util.Locale.ROOT, "%05d", idCita)
+                    + ". Comprobante " + r.codigoBoleta
+                    + ". Puede ver su boleta en el portal con su código de reserva y DNI.");
         } else {
             r.mensaje = "La reserva ya tenía un pago registrado; no se cobró dos veces.";
             Comprobante existente = pagoDao.obtenerComprobantePorCita(idCita);
