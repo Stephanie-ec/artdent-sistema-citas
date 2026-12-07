@@ -281,6 +281,7 @@ public class PagoDaoImpl implements PagoDao {
     /** Medio de pago tal como lo ve el paciente: Yape, Plin, tarjeta o ventanilla. */
     private static final String ETIQUETA_METODO = "CASE WHEN p.CodigoTransaccion LIKE 'YAPE:%' THEN 'Yape' "
             + "WHEN p.CodigoTransaccion LIKE 'PLIN:%' THEN 'Plin' "
+            + "WHEN p.CodigoTransaccion LIKE 'POS:%' THEN 'Tarjeta (POS en ventanilla)' "
             + "WHEN p.MetodoPago_idMetodo = 3 THEN 'Tarjeta (Mercado Pago)' "
             + "WHEN p.MetodoPago_idMetodo = 2 THEN 'Efectivo en ventanilla' "
             + "ELSE m.NombreMetodo END AS NombreMetodo";
