@@ -92,7 +92,22 @@ public class PagoController extends HttpServlet {
             }
 
             String timeStamp = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
-            String codTransaccion = "EFEC-" + timeStamp;
+            String medio = request.getParameter("medio");
+            medio = medio == null ? "EFECTIVO" : medio.trim().toUpperCase(java.util.Locale.ROOT);
+            String operacion = request.getParameter("operacion");
+            operacion = operacion == null ? "" : operacion.trim();
+            String codTransaccion;
+            if ("EFECTIVO".equals(medio)) {
+                codTransaccion = "EFEC-" + timeStamp;
+            } else if ("POS".equals(medio) && operacion.matches("\\d{4,12}")) {
+                codTransaccion = "POS:" + operacion;
+            } else if (("YAPE".equals(medio) || "PLIN".equals(medio)) && operacion.matches("\\d{6}")) {
+                codTransaccion = medio + ":" + operacion;
+            } else {
+                request.setAttribute("error", "Indique el medio de pago y un número de operación válido (Yape/Plin: 6 dígitos; POS: 4 a 12 dígitos).");
+                request.getRequestDispatcher("error.jsp").forward(request, response);
+                return;
+            }
 
             Pago pago = new Pago();
             pago.setCita_idCita(idCita);
