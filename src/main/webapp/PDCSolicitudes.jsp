@@ -65,7 +65,7 @@
                 <div class="alert alert-artdent-mint alert-dismissible fade show d-flex align-items-center mb-3" role="alert">
                     <i class="bi bi-cash-coin fs-4 me-2 text-brand-accent"></i>
                     <div>
-                        <strong>¡Pago en ventanilla registrado con éxito!</strong> Se emitió el comprobante de pago <span class="badge bg-brand-primary fs-6 font-monospace">${param.boleta}</span>. La reserva ahora puede ser confirmada formalmente.
+                        <strong>¡Pago en ventanilla registrado con éxito!</strong> Se emitió el comprobante de pago <span class="badge bg-brand-primary fs-6 font-monospace">${param.boleta}</span>. La reserva quedó confirmada.
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -287,6 +287,15 @@
                                                                 </button>
                                                             </form>
 
+                                                            <c:if test="${(reserva.estado == 'Confirmado' || reserva.estado == 'Reprogramado') && sessionScope.TipoRol != 'Odontologo'}">
+                                                            <form action="ReprogramacionController" method="post" class="d-inline" onsubmit="return confirm('¿Marcar que el paciente no asistió? Solo es posible después de la hora de la cita.');">
+                                                                <input type="hidden" name="idReserva" value="${reserva.idReserva}" />
+                                                                <input type="hidden" name="accion" value="updateEstadoNoAsistio" />
+                                                                <button class="btn btn-accion btn-outline-danger" type="submit" title="Marcar inasistencia">
+                                                                    <i class="bi bi-person-x"></i>
+                                                                </button>
+                                                            </form>
+                                                            </c:if>
                                                             <!-- Cancelar: solo citas vigentes y con confirmación -->
                                                             <c:if test="${reserva.estado == 'En espera' || reserva.estado == 'Confirmado' || reserva.estado == 'Reprogramado'}">
                                                             <form action="ReprogramacionController" method="post" class="d-inline" onsubmit="return confirm('¿Cancelar esta reserva? Se enviará un correo al paciente.');">
@@ -481,7 +490,7 @@
                                 </div>
                                 <div class="mb-3 d-none">
                                     <label class="form-label small fw-bold text-muted">N.° de operación (voucher o Yape/Plin)</label>
-                                    <input type="text" class="form-control font-monospace" name="operacion" inputmode="numeric" maxlength="12" placeholder="Ej.: 123456" />
+                                    <input type="text" class="form-control font-monospace" name="operacion" inputmode="numeric" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="Ej.: 123456" />
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label small fw-bold text-muted">Monto del Servicio (S/)</label>
@@ -608,7 +617,7 @@
                                 </div>
                                 <div class="mb-3 d-none">
                                     <label class="form-label small fw-bold text-muted">N.° de operación (voucher o Yape/Plin)</label>
-                                    <input type="text" class="form-control font-monospace" name="operacion" inputmode="numeric" maxlength="12" placeholder="Ej.: 123456" />
+                                    <input type="text" class="form-control font-monospace" name="operacion" inputmode="numeric" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="Ej.: 123456" />
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label small fw-bold text-muted">Monto del Servicio (S/)</label>

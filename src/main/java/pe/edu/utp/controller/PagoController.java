@@ -123,6 +123,7 @@ public class PagoController extends HttpServlet {
             boolean exito = pagoDao.registrarPagoYComprobante(pago, comp);
 
             if (exito) {
+                pagoDao.confirmarSiEnEspera(idCita);
                 response.sendRedirect("ReservaController?accion=listar&msg=pagoEfectivoOk&boleta=" 
                         + comp.getCodigoBoletaCompleto());
             } else {
