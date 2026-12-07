@@ -81,7 +81,7 @@
                                                placeholder="8 dígitos" maxlength="8" 
                                                value="${param.dni}" required>
                                     </div>
-                                    <small class="small d-block mt-1 text-muted">Tu DNI identifica tu reserva en recepción.</small>
+                                    <small id="dniFeedback" class="small d-block mt-1 text-muted">Tu DNI identifica tu reserva en recepción.</small>
                                 </div>
 
                                 <div class="col-12 col-md-6">
@@ -251,6 +251,15 @@
             };
             xhr.send();
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var campo = document.getElementById('dni');
+            if (!campo) return;
+            var ultimo = '';
+            var disparar = function () { var v = campo.value.trim(); if (/^\d{8}$/.test(v) && v !== ultimo) { ultimo = v; buscarPaciente(); } };
+            campo.addEventListener('input', disparar);
+            campo.addEventListener('blur', disparar);
+        });
 
         function buscarPaciente() {
             const dni = document.getElementById('dni').value.trim();

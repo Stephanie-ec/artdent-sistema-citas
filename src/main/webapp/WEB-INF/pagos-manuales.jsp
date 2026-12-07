@@ -62,7 +62,16 @@
             </c:choose>
         </section>
     </c:if>
-    <h2 class="h5 mt-4"><span class="badge bg-warning text-dark me-1">Por verificar</span>Comprobantes pendientes</h2>
+    <c:set var="nPend" value="0"/><c:set var="nHist" value="0"/><c:set var="nDev" value="0"/>
+    <c:forEach var="x" items="${solicitudes}"><c:choose><c:when test="${x.estado == 'PENDIENTE'}"><c:set var="nPend" value="${nPend + 1}"/></c:when><c:otherwise><c:set var="nHist" value="${nHist + 1}"/></c:otherwise></c:choose></c:forEach>
+    <c:forEach var="x" items="${devoluciones}"><c:if test="${x.estado == 'PENDIENTE'}"><c:set var="nDev" value="${nDev + 1}"/></c:if></c:forEach>
+    <ul class="nav nav-tabs mt-4" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabPend" type="button" role="tab">Por verificar <span class="badge bg-warning text-dark">${nPend}</span></button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDev" type="button" role="tab">Devoluciones <span class="badge ${nDev > 0 ? 'bg-danger' : 'bg-secondary'}">${nDev}</span></button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabHist" type="button" role="tab">Historial <span class="badge bg-secondary">${nHist}</span></button></li>
+    </ul>
+    <div class="tab-content border border-top-0 rounded-bottom p-3 bg-white">
+    <div class="tab-pane fade show active" id="tabPend" role="tabpanel">
     <c:set var="hayPend" value="false"/>
     <c:forEach var="s" items="${solicitudes}"><c:if test="${s.estado == 'PENDIENTE'}"><c:set var="hayPend" value="true"/>
         <section class="card border-0 shadow-sm p-3 mb-3">
@@ -88,7 +97,25 @@
         </section>
     </c:if></c:forEach>
     <c:if test="${not hayPend}"><p class="text-muted">No hay comprobantes por verificar.</p></c:if>
-    <h2 class="h5 mt-4 text-muted">Historial (aprobados y rechazados)</h2>
+    </div>
+    <div class="tab-pane fade" id="tabDev" role="tabpanel">
+    <c:if test="${empty devoluciones}"><p class="text-muted">No hay devoluciones.</p></c:if>
+    <c:forEach var="d" items="${devoluciones}">
+        <section class="card border-0 shadow-sm p-3 mb-3">
+            <p>Reserva <c:out value="${d.cita}"/> · S/ <c:out value="${d.monto}"/> · <strong><c:out value="${d.estado}"/></strong></p>
+            <c:if test="${d.estado == 'REALIZADA'}"><p class="small">Referencia: <c:out value="${d.referencia}"/> · <c:out value="${d.realizada}"/></p></c:if>
+            <c:if test="${personalPagos && d.estado == 'PENDIENTE'}">
+                <form action="${pageContext.request.contextPath}/PagoManualController" method="post">
+                    <input type="hidden" name="accion" value="devolver"><input type="hidden" name="pago" value="${d.pago}"><input type="hidden" name="formToken" value="${sessionScope.formToken}">
+                    <label for="ref${d.pago}" class="form-label small">Referencia de la devolución efectuada por el importe completo</label>
+                    <input class="form-control mb-2" name="referencia" id="ref${d.pago}" required maxlength="100">
+                    <button class="btn btn-primary btn-sm">Registrar devolución realizada</button>
+                </form>
+            </c:if>
+        </section>
+    </c:forEach>
+    </div>
+    <div class="tab-pane fade" id="tabHist" role="tabpanel">
     <c:set var="hayHist" value="false"/>
     <c:forEach var="s" items="${solicitudes}"><c:if test="${s.estado != 'PENDIENTE'}"><c:set var="hayHist" value="true"/>
         <section class="card border-0 bg-light p-3 mb-2 opacity-75">
@@ -114,22 +141,8 @@
         </section>
     </c:if></c:forEach>
     <c:if test="${not hayHist}"><p class="text-muted">Sin historial.</p></c:if>
-    <h2 class="h5 mt-4">Devoluciones</h2>
-    <c:if test="${empty devoluciones}"><p class="text-muted">No hay devoluciones.</p></c:if>
-    <c:forEach var="d" items="${devoluciones}">
-        <section class="card border-0 shadow-sm p-3 mb-3">
-            <p>Reserva <c:out value="${d.cita}"/> · S/ <c:out value="${d.monto}"/> · <strong><c:out value="${d.estado}"/></strong></p>
-            <c:if test="${d.estado == 'REALIZADA'}"><p class="small">Referencia: <c:out value="${d.referencia}"/> · <c:out value="${d.realizada}"/></p></c:if>
-            <c:if test="${personalPagos && d.estado == 'PENDIENTE'}">
-                <form action="${pageContext.request.contextPath}/PagoManualController" method="post">
-                    <input type="hidden" name="accion" value="devolver"><input type="hidden" name="pago" value="${d.pago}"><input type="hidden" name="formToken" value="${sessionScope.formToken}">
-                    <label for="ref${d.pago}" class="form-label small">Referencia de la devolución efectuada por el importe completo</label>
-                    <input class="form-control mb-2" name="referencia" id="ref${d.pago}" required maxlength="100">
-                    <button class="btn btn-primary btn-sm">Registrar devolución realizada</button>
-                </form>
-            </c:if>
-        </section>
-    </c:forEach>
+    </div>
+    </div>
     <p class="text-muted small">Se muestran hasta 100 registros recientes.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
