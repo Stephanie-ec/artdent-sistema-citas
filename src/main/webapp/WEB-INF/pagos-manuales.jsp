@@ -62,9 +62,9 @@
             </c:choose>
         </section>
     </c:if>
-    <h2 class="h5 mt-4">Solicitudes recientes</h2>
-    <c:if test="${empty solicitudes}"><p class="text-muted">No hay solicitudes.</p></c:if>
-    <c:forEach var="s" items="${solicitudes}">
+    <h2 class="h5 mt-4"><span class="badge bg-warning text-dark me-1">Por verificar</span>Comprobantes pendientes</h2>
+    <c:set var="hayPend" value="false"/>
+    <c:forEach var="s" items="${solicitudes}"><c:if test="${s.estado == 'PENDIENTE'}"><c:set var="hayPend" value="true"/>
         <section class="card border-0 shadow-sm p-3 mb-3">
             <h3 class="h6">Reserva <c:out value="${s.cita}"/> · <c:out value="${s.canal}"/> · S/ <c:out value="${s.monto}"/></h3>
             <p class="mb-1">Operación <c:out value="${s.codigo}"/> · <span class="badge ${s.estado == 'APROBADA' ? 'bg-success' : (s.estado == 'RECHAZADA' ? 'bg-danger' : 'bg-warning text-dark')}"><c:out value="${s.estado}"/></span> · <c:out value="${s.creada}"/></p>
@@ -86,7 +86,34 @@
                 </form>
             </c:if>
         </section>
-    </c:forEach>
+    </c:if></c:forEach>
+    <c:if test="${not hayPend}"><p class="text-muted">No hay comprobantes por verificar.</p></c:if>
+    <h2 class="h5 mt-4 text-muted">Historial (aprobados y rechazados)</h2>
+    <c:set var="hayHist" value="false"/>
+    <c:forEach var="s" items="${solicitudes}"><c:if test="${s.estado != 'PENDIENTE'}"><c:set var="hayHist" value="true"/>
+        <section class="card border-0 bg-light p-3 mb-2 opacity-75">
+            <h3 class="h6">Reserva <c:out value="${s.cita}"/> · <c:out value="${s.canal}"/> · S/ <c:out value="${s.monto}"/></h3>
+            <p class="mb-1">Operación <c:out value="${s.codigo}"/> · <span class="badge ${s.estado == 'APROBADA' ? 'bg-success' : (s.estado == 'RECHAZADA' ? 'bg-danger' : 'bg-warning text-dark')}"><c:out value="${s.estado}"/></span> · <c:out value="${s.creada}"/></p>
+            <p class="mb-1 small">Paciente: <strong><c:out value="${s.paciente}"/></strong> (DNI <c:out value="${s.dniPaciente}"/>) · Titular del pago: <strong><c:out value="${s.titular}"/></strong> (DNI <c:out value="${s.dniTitular}"/>)
+                <c:choose><c:when test="${s.dniPaciente == s.dniTitular}"><span class="badge bg-success-subtle text-success-emphasis ms-1">Mismo DNI</span></c:when><c:otherwise><span class="badge bg-warning-subtle text-warning-emphasis ms-1">Pagó otra persona: verificar</span></c:otherwise></c:choose></p>
+            <c:if test="${not empty s.motivo}"><p class="text-danger small">Motivo: <c:out value="${s.motivo}"/></p></c:if>
+            <a href="${pageContext.request.contextPath}/PagoManualController?accion=adjunto&amp;id=${s.id}" target="_blank" rel="noopener">Ver comprobante adjunto</a>
+            <c:if test="${personalPagos && s.estado == 'PENDIENTE'}">
+                <form action="${pageContext.request.contextPath}/PagoManualController" method="post" class="mt-3">
+                    <input type="hidden" name="id" value="${s.id}"><input type="hidden" name="formToken" value="${sessionScope.formToken}"><input type="hidden" name="accion" value="aprobar">
+                    <label class="small d-block"><input type="checkbox" name="verificado" value="si" required> Verifiqué canal, código, titular e importe en el movimiento bancario.</label>
+                    <button class="btn btn-success btn-sm mt-2">Aprobar pago</button>
+                </form>
+                <form action="${pageContext.request.contextPath}/PagoManualController" method="post" class="mt-2">
+                    <input type="hidden" name="id" value="${s.id}"><input type="hidden" name="formToken" value="${sessionScope.formToken}"><input type="hidden" name="accion" value="rechazar">
+                    <label for="motivo${s.id}" class="form-label small">Motivo del rechazo</label>
+                    <input class="form-control mb-2" name="motivo" id="motivo${s.id}" maxlength="300" required>
+                    <button class="btn btn-outline-danger btn-sm">Rechazar comprobante</button>
+                </form>
+            </c:if>
+        </section>
+    </c:if></c:forEach>
+    <c:if test="${not hayHist}"><p class="text-muted">Sin historial.</p></c:if>
     <h2 class="h5 mt-4">Devoluciones</h2>
     <c:if test="${empty devoluciones}"><p class="text-muted">No hay devoluciones.</p></c:if>
     <c:forEach var="d" items="${devoluciones}">
