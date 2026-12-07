@@ -471,6 +471,19 @@
                                     <input type="text" class="form-control font-monospace" name="dniCliente" placeholder="DNI del pagador" maxlength="8" required />
                                 </div>
                                 <div class="mb-3">
+                                    <label class="form-label small fw-bold text-muted">Medio de pago en ventanilla</label>
+                                    <select class="form-select" name="medio" onchange="var op=this.form.querySelector('[name=operacion]');op.parentElement.classList.toggle('d-none',this.value==='EFECTIVO');op.required=this.value!=='EFECTIVO';op.pattern=(this.value==='POS'?'[0-9]{4,12}':'[0-9]{6}');">
+                                        <option value="EFECTIVO">Efectivo</option>
+                                        <option value="POS">Tarjeta (POS de la clínica)</option>
+                                        <option value="YAPE">Yape al número de la clínica</option>
+                                        <option value="PLIN">Plin al número de la clínica</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3 d-none">
+                                    <label class="form-label small fw-bold text-muted">N.° de operación (voucher o Yape/Plin)</label>
+                                    <input type="text" class="form-control font-monospace" name="operacion" inputmode="numeric" maxlength="12" placeholder="Ej.: 123456" />
+                                </div>
+                                <div class="mb-3">
                                     <label class="form-label small fw-bold text-muted">Monto del Servicio (S/)</label>
                                     <div class="input-group">
                                         <span class="input-group-text">S/</span>
@@ -583,6 +596,19 @@
                                 <div class="mb-3">
                                     <label class="form-label small fw-bold text-muted">DNI del Pagador</label>
                                     <input type="text" class="form-control font-monospace" name="dniCliente" placeholder="DNI del pagador" maxlength="8" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-muted">Medio de pago en ventanilla</label>
+                                    <select class="form-select" name="medio" onchange="var op=this.form.querySelector('[name=operacion]');op.parentElement.classList.toggle('d-none',this.value==='EFECTIVO');op.required=this.value!=='EFECTIVO';op.pattern=(this.value==='POS'?'[0-9]{4,12}':'[0-9]{6}');">
+                                        <option value="EFECTIVO">Efectivo</option>
+                                        <option value="POS">Tarjeta (POS de la clínica)</option>
+                                        <option value="YAPE">Yape al número de la clínica</option>
+                                        <option value="PLIN">Plin al número de la clínica</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3 d-none">
+                                    <label class="form-label small fw-bold text-muted">N.° de operación (voucher o Yape/Plin)</label>
+                                    <input type="text" class="form-control font-monospace" name="operacion" inputmode="numeric" maxlength="12" placeholder="Ej.: 123456" />
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label small fw-bold text-muted">Monto del Servicio (S/)</label>
