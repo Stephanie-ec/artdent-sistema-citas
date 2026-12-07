@@ -66,7 +66,14 @@ public final class AsistenteIA {
             c.setInstanceFollowRedirects(false);c.setConnectTimeout(3000);c.setReadTimeout(6000);c.setRequestMethod("POST");c.setDoOutput(true);
             c.setRequestProperty("Content-Type","application/json; charset=UTF-8");c.setRequestProperty("x-goog-api-key",clave);
             try(OutputStream out=c.getOutputStream()){out.write(gson.toJson(body).getBytes(StandardCharsets.UTF_8));}
-            if(c.getResponseCode()!=200)throw new IOException("Proveedor IA no disponible");
+            int codigo=c.getResponseCode();
+            if(codigo!=200){
+                String detalle="";
+                try(java.io.InputStream err=c.getErrorStream()){
+                    if(err!=null){byte[] b=new byte[300];int n=err.read(b);if(n>0)detalle=new String(b,0,n,java.nio.charset.StandardCharsets.UTF_8).replaceAll("\\s+"," ");}
+                }catch(IOException ignorada){}
+                throw new IOException("Proveedor IA no disponible (HTTP "+codigo+") "+detalle);
+            }
             ByteArrayOutputStream out=new ByteArrayOutputStream();
             try(InputStream in=c.getInputStream()) {byte[] buffer=new byte[2048];int n;while((n=in.read(buffer))!=-1){if(out.size()+n>65536)throw new IOException("Respuesta IA demasiado grande");out.write(buffer,0,n);}}
             JsonObject respuesta=new JsonParser().parse(new String(out.toByteArray(),StandardCharsets.UTF_8)).getAsJsonObject();
