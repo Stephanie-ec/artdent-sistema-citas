@@ -13,6 +13,12 @@ import pe.edu.utp.entity.Comprobante;
 import pe.edu.utp.entity.Pago;
 
 public class PagoDaoImpl implements PagoDao {
+    /** Cobro en ventanilla: una cita pagada en espera pasa a Confirmado. */
+    @Override public void confirmarSiEnEspera(int idCita) {
+        try(Connection c=Conexion.getConection();PreparedStatement s=c.prepareStatement("UPDATE Cita SET Estado_idEstado=3 WHERE idCita=? AND Estado_idEstado=1")) {
+            s.setInt(1,idCita);s.executeUpdate();
+        }catch(SQLException e){/* el pago ya quedó registrado; la secretaria puede confirmar a mano */}
+    }
     public java.util.Set<Integer> citasConComprobantePendiente() {
         java.util.Set<Integer> ids=new java.util.HashSet<>();
         try(Connection c=Conexion.getConection();PreparedStatement s=c.prepareStatement("SELECT Cita_idCita FROM SolicitudPago WHERE Estado='PENDIENTE'");ResultSet r=s.executeQuery()) {
