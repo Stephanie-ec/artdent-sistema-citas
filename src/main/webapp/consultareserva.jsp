@@ -91,9 +91,19 @@
                         <c:when test="${reserva.estadoId != 5 && reserva.estadoId != 6}">
                             <c:choose>
                                 <c:when test="${reserva.enRevision}"><p class="alert alert-info py-2 mb-2"><i class="bi bi-hourglass-split me-1"></i>Comprobante enviado: en revisión por la clínica. Recibirá la confirmación cuando se apruebe; no vuelva a pagar.</p></c:when>
-                                <c:otherwise><p class="text-muted">Pago pendiente. Puede pagar con Yape/Plin o en ventanilla.</p></c:otherwise>
+                                <c:otherwise><p class="text-muted">Pago pendiente. Puede pagar con tarjeta, Yape/Plin o en ventanilla.</p></c:otherwise>
                             </c:choose>
                             <a class="btn btn-success" href="PagoManualController?cita=${reserva.idCita}">Enviar / consultar comprobante Yape / Plin</a>
+                            <c:if test="${not reserva.enRevision}">
+                            <% if (pe.edu.utp.utils.MercadoPagoService.habilitado()) { %>
+                            <form action="${pageContext.request.contextPath}/PagoEnLinea" method="post" class="d-inline">
+                                <input type="hidden" name="accion" value="crear">
+                                <input type="hidden" name="cita" value="${reserva.idCita}">
+                                <input type="hidden" name="formToken" value="<%= pe.edu.utp.utils.FormToken.obtener(request) %>">
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-credit-card me-1"></i>Pagar con tarjeta (Mercado Pago)</button>
+                            </form>
+                            <% } %>
+                            </c:if>
                         </c:when>
                         <c:otherwise><div class="alert alert-secondary mb-0">Esta cita está anulada y no admite pagos.</div></c:otherwise>
                     </c:choose>
