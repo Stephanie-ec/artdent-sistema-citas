@@ -47,7 +47,7 @@
                         <h2 class="h3 fw-bold mb-1" style="color: var(--artdent-primary);">
                             <i class="bi bi-journal-text me-2" style="color: var(--artdent-accent);"></i>Eventos y alertas
                         </h2>
-                        <p class="text-muted small mb-0">Registro de lo que ocurre en el sistema. Las alertas son eventos de nivel ERROR sin atender.</p>
+                        <p class="text-muted small mb-0">Registro de lo que ocurre en el sistema. Los eventos INFO solo se registran; las advertencias y errores se atienden.</p>
                     </div>
                 </div>
 
@@ -109,11 +109,12 @@
                                                     <div class="small text-muted"><c:out value="${e.accionTomada}"/></div>
                                                 </c:when>
                                                 <c:when test="${e.nivel == 'ERROR'}"><span class="badge bg-danger">Alerta pendiente</span></c:when>
-                                                <c:otherwise><span class="badge bg-light text-dark border">Pendiente</span></c:otherwise>
+                                                <c:when test="${e.nivel == 'ADVERTENCIA'}"><span class="badge bg-warning text-dark">Por revisar</span></c:when>
+                                                <c:otherwise><span class="text-muted small">Informativo</span></c:otherwise>
                                             </c:choose>
                                         </td>
                                         <td class="text-center">
-                                            <c:if test="${not e.atendido}">
+                                            <c:if test="${not e.atendido && e.nivel != 'INFO'}">
                                                 <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#atender${e.idEvento}">
                                                     <i class="bi bi-check2-square me-1"></i>Atender
                                                 </button>
