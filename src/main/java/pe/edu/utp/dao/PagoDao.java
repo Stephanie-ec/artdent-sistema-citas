@@ -5,6 +5,8 @@ import pe.edu.utp.entity.Comprobante;
 import pe.edu.utp.entity.Pago;
 
 public interface PagoDao {
+    /** Cobro en ventanilla: confirma la cita pagada que estaba en espera. */
+    default void confirmarSiEnEspera(int idCita) {}
     boolean registrarPagoYComprobante(Pago pago, Comprobante comprobante);
     boolean tienePago(int idCita);
     Integer obtenerEstadoCita(int idCita);
