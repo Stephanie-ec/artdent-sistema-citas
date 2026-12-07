@@ -12,16 +12,21 @@ public final class AsistenteIA {
     public interface Proveedor { String consultar(String pregunta, List<Servicio> catalogo) throws IOException; }
     private AsistenteIA() { }
 
+    /** Deja en el log del servidor por qué se usó la respuesta local (para diagnóstico). */
+    private static void aviso(String motivo) {
+        java.util.logging.Logger.getLogger(AsistenteIA.class.getName()).warning("Asistente: se usa respaldo local - "+motivo);
+    }
+
     public static Map<String,Object> responder(String pregunta,List<Servicio> catalogo,Proveedor proveedor) {
         Map<String,Object> local=AsistenteDental.responder(pregunta,catalogo);
         if(!AsistenteDental.esDental(pregunta))return local;
         try {
             String respuesta=proveedor.consultar(pregunta,catalogo);
-            if(respuesta==null)return local;
+            if(respuesta==null){aviso("Gemini desactivado o sin clave/modelo");return local;}
             JsonObject objeto=new JsonParser().parse(respuesta).getAsJsonObject();
             String mensaje=objeto.get("mensaje").getAsString().trim();
-            if(mensaje.isEmpty()||mensaje.length()>1500||mensaje.contains("<")||mensaje.contains(">"))return local;
-            if(mensaje.matches("(?is).*([0-9]|https?://|www\\.|s/|\\bgratis\\b|\\bsoles\\b).*"))return local;
+            if(mensaje.isEmpty()||mensaje.length()>1500||mensaje.contains("<")||mensaje.contains(">")){aviso("respuesta vacía o con formato no permitido");return local;}
+            if(mensaje.matches("(?is).*([0-9]|https?://|www\\.|s/|\\bgratis\\b|\\bsoles\\b).*")){aviso("respuesta descartada: contenía números, montos o enlaces");return local;}
             if(objeto.has("servicioId")&&!objeto.get("servicioId").isJsonNull()&&!objeto.get("servicioId").getAsString().matches("0|[1-9][0-9]*"))return local;
             int id=objeto.has("servicioId")&&!objeto.get("servicioId").isJsonNull()?objeto.get("servicioId").getAsInt():0;
             Servicio elegido=null;
@@ -36,7 +41,7 @@ public final class AsistenteIA {
             }
             return salida;
         } catch(IOException|RuntimeException e) {
-            java.util.logging.Logger.getLogger(AsistenteIA.class.getName()).fine("IA no disponible o respuesta inválida; se usa respaldo local");
+            aviso("IA no disponible: "+e.getClass().getSimpleName()+" "+e.getMessage());
             return local;
         }
     }
